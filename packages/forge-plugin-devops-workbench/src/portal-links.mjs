@@ -2,6 +2,7 @@
  * DOP 工作台外链地址聚合器（合并各领域外链，绝不附加任何 Token/Secret）。
  */
 import { createBaseJoiner, sanitizePortalUrl } from './shared/url-safety.mjs';
+import { buildDeliveryLinks } from './domains/delivery/links.mjs';
 import { buildDevLinks } from './domains/dev/links.mjs';
 import { buildOverviewLinks } from './domains/overview/links.mjs';
 import { buildRequirementLinks } from './domains/requirement/links.mjs';
@@ -21,5 +22,6 @@ export function buildPortalLinks(apiBaseUrl) {
     ...buildOverviewLinks(join),
     ...buildRequirementLinks(join),
     ...buildDevLinks(join),
+    ...buildDeliveryLinks(join),
   });
 }

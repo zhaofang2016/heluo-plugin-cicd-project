@@ -1128,6 +1128,209 @@ window.__ModuleLoader__.load({
 .heluo-wb-ss-foot-row{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
 }
+.heluo-wb-delivery-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.heluo-wb-delivery-subtabs{
+  display:flex;align-items:center;gap:4px;padding:3px;border-radius:var(--dsw-radius-md,8px);
+  background:var(--wb-sub-bg);border:1px solid var(--wb-border-soft);
+}
+.heluo-wb-delivery-subtab{
+  flex:1;height:26px;padding:0 8px;border:none;border-radius:var(--dsw-radius-sm,6px);
+  background:transparent;color:var(--wb-text-sub);font-family:inherit;font-size:11.5px;font-weight:500;
+  cursor:pointer;white-space:nowrap;transition:all .14s;
+}
+.heluo-wb-delivery-subtab:hover:not(.active){color:var(--wb-text);background:var(--wb-hover-fill)}
+.heluo-wb-delivery-subtab.active{
+  background:var(--wb-surface);color:var(--wb-blue);font-weight:600;
+  box-shadow:0 1px 2px color-mix(in srgb,black 10%,transparent);
+}
+.heluo-wb-delivery-placeholder{
+  background:var(--wb-surface);border:1px dashed var(--wb-border);border-radius:var(--dsw-radius-lg,10px);
+  padding:20px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.heluo-wb-delivery-placeholder-title{font-size:12.5px;font-weight:600;color:var(--wb-text)}
+.heluo-wb-delivery-placeholder-desc{font-size:11.5px;color:var(--wb-text-muted);line-height:1.5}
+.heluo-wb-delivery-dim-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:center}
+.heluo-wb-delivery-dim{
+  position:relative;min-width:0;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 7px;
+  border-radius:var(--dsw-radius-md,8px);border:1px solid var(--wb-border);background:var(--wb-surface);
+}
+.heluo-wb-delivery-dim-lbl{font-size:10.5px;color:var(--wb-text-muted);flex-shrink:0}
+.heluo-wb-delivery-combo{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:2px}
+.heluo-wb-delivery-combo input{
+  flex:1;width:100%;min-width:0;border:none;background:transparent;font-size:11.5px;font-weight:600;
+  color:var(--wb-text);outline:none;text-overflow:ellipsis;padding:0;font-family:inherit;
+}
+.heluo-wb-delivery-combo input::placeholder{color:var(--wb-text-light);font-weight:500}
+.heluo-wb-delivery-clear{
+  width:15px;height:15px;flex-shrink:0;border:none;border-radius:99px;background:transparent;
+  color:var(--wb-text-light);font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+}
+.heluo-wb-delivery-clear:hover{background:var(--wb-hover-fill);color:var(--wb-text)}
+.heluo-wb-delivery-panel{
+  position:absolute;top:calc(100% + 6px);left:0;min-width:210px;max-width:290px;max-height:220px;overflow-y:auto;
+  background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--dsw-radius-lg,10px);
+  box-shadow:var(--dsw-elevation-panel,0 10px 28px color-mix(in srgb,black 16%,transparent));z-index:120;padding:4px;
+}
+.heluo-wb-delivery-opt{
+  width:100%;border:none;background:transparent;text-align:left;padding:6px 8px;border-radius:var(--dsw-radius-sm,6px);
+  cursor:pointer;display:flex;flex-direction:column;gap:1px;color:var(--wb-text);font-family:inherit;
+}
+.heluo-wb-delivery-opt:hover,.heluo-wb-delivery-opt.on{background:var(--wb-blue-soft);color:var(--wb-blue)}
+.heluo-wb-delivery-opt-main{font-size:11.5px;font-weight:600;font-family:var(--wb-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heluo-wb-delivery-opt-sub{font-size:10.5px;color:var(--wb-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heluo-wb-delivery-query-btn{
+  height:28px;padding:0 10px;border-radius:var(--dsw-radius-md,8px);border:1px solid var(--wb-border);
+  background:var(--wb-surface);color:var(--wb-text);font-family:inherit;font-size:11.5px;font-weight:600;
+  cursor:pointer;white-space:nowrap;transition:all .14s;
+}
+.heluo-wb-delivery-query-btn:hover:not(:disabled){border-color:var(--wb-blue-border);color:var(--wb-blue);background:var(--wb-blue-soft)}
+.heluo-wb-delivery-query-btn:disabled{opacity:.55;cursor:not-allowed}
+.heluo-wb-delivery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.heluo-wb-delivery-chips{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.heluo-wb-delivery-chip{
+  height:24px;padding:0 8px;border-radius:99px;border:1px solid var(--wb-border);background:var(--wb-surface);
+  color:var(--wb-text-sub);font-family:inherit;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:all .14s;
+}
+.heluo-wb-delivery-chip:hover:not(:disabled){border-color:var(--wb-blue-border);color:var(--wb-blue)}
+.heluo-wb-delivery-chip.on{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue);font-weight:600}
+.heluo-wb-delivery-chip:disabled{opacity:.55;cursor:not-allowed}
+.heluo-wb-delivery-meta-info{font-size:10.5px;color:var(--wb-text-light);font-family:var(--wb-mono);white-space:nowrap}
+.heluo-wb-delivery-cards{display:flex;flex-direction:column;gap:8px}
+.heluo-wb-delivery-card{
+  background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--dsw-radius-lg,10px);
+  padding:10px 11px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .14s,box-shadow .14s;
+}
+.heluo-wb-delivery-card:hover{border-color:var(--wb-blue-border);box-shadow:0 2px 10px color-mix(in srgb,var(--wb-blue) 10%,transparent)}
+.heluo-wb-delivery-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.heluo-wb-delivery-sys{font-size:12.5px;color:var(--wb-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.heluo-wb-delivery-sys-code{font-family:var(--wb-mono);font-weight:700;margin-right:4px}
+.heluo-wb-delivery-st-wrap{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;font-size:11px}
+.heluo-wb-delivery-dot{width:6px;height:6px;border-radius:99px;flex-shrink:0;background:var(--wb-idle)}
+.heluo-wb-delivery-dot.success{background:var(--wb-green)}
+.heluo-wb-delivery-dot.failed{background:var(--wb-red)}
+.heluo-wb-delivery-dot.running{background:var(--wb-amber)}
+.heluo-wb-delivery-st-text{font-weight:600;white-space:nowrap}
+.heluo-wb-delivery-st-text.success{color:var(--wb-green)}
+.heluo-wb-delivery-st-text.failed{color:var(--wb-red)}
+.heluo-wb-delivery-st-text.running{color:var(--wb-amber)}
+.heluo-wb-delivery-st-text.skipped{color:var(--wb-text-muted)}
+.heluo-wb-delivery-srv-status{font-size:11px;font-weight:500;white-space:nowrap;flex-shrink:0;margin-left:auto}
+.heluo-wb-delivery-srv-status.success{color:var(--wb-green)}
+.heluo-wb-delivery-srv-status.failed{color:var(--wb-red)}
+.heluo-wb-delivery-srv-status.running{color:var(--wb-blue)}
+.heluo-wb-delivery-srv-status.skipped{color:var(--wb-text-muted)}
+.heluo-wb-delivery-artifact-row{display:flex;align-items:center;gap:6px;min-width:0}
+.heluo-wb-delivery-artifact-link{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--wb-mono);font-size:11px;color:var(--wb-blue);text-decoration:none;
+  display:inline-flex;align-items:center;gap:3px;cursor:pointer;
+}
+.heluo-wb-delivery-artifact-link:hover{text-decoration:underline;color:var(--wb-blue-hover)}
+.heluo-wb-delivery-artifact-txt{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--wb-mono);font-size:11px;color:var(--wb-text-sub);
+}
+.heluo-wb-delivery-strip{display:flex;gap:3px;margin:2px 0}
+.heluo-wb-delivery-strip i{display:block;height:4px;flex:1;border-radius:99px;background:var(--wb-border)}
+.heluo-wb-delivery-strip i.success{background:var(--wb-green)}
+.heluo-wb-delivery-strip i.failed{background:var(--wb-red)}
+.heluo-wb-delivery-strip i.running{background:var(--wb-blue)}
+.heluo-wb-delivery-tag{
+  padding:1px 6px;border-radius:var(--dsw-radius-sm,6px);font-size:10.5px;line-height:1.4;
+  background:var(--wb-sub-bg);border:1px solid var(--wb-border-soft);color:var(--wb-text-muted);white-space:nowrap;
+}
+.heluo-wb-delivery-tag.env{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue);font-family:var(--wb-mono);font-weight:600}
+.heluo-wb-delivery-sub-row{display:flex;align-items:center;gap:6px;min-width:0}
+.heluo-wb-delivery-type{
+  display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:600;flex-shrink:0;line-height:1.4;
+  background:var(--wb-sub-bg);border:1px solid var(--wb-border);color:var(--wb-text-sub);
+}
+.heluo-wb-delivery-type.t0{background:var(--wb-purple-soft);border-color:var(--wb-purple-border);color:var(--wb-purple)}
+.heluo-wb-delivery-type.t1{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue)}
+.heluo-wb-delivery-type.t2{background:var(--wb-amber-soft);border-color:var(--wb-amber-border);color:var(--wb-amber)}
+.heluo-wb-delivery-type.t3{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue)}
+.heluo-wb-delivery-type.t6{background:var(--wb-green-soft);border-color:var(--wb-green-border);color:var(--wb-green)}
+.heluo-wb-delivery-sub-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+.heluo-wb-delivery-sub-code{font-family:var(--wb-mono);font-weight:600;color:var(--wb-text)}
+.heluo-wb-delivery-sub-nm{color:var(--wb-text-muted);margin-left:5px}
+.heluo-wb-delivery-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--wb-text-light)}
+.heluo-wb-delivery-pager{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 2px 2px;border-top:1px solid var(--wb-border-soft);
+}
+.heluo-wb-delivery-pg-btn{
+  min-width:24px;height:24px;padding:0 7px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--wb-border);
+  background:var(--wb-surface);color:var(--wb-text-sub);font-size:11px;font-family:var(--wb-mono);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .14s;
+}
+.heluo-wb-delivery-pg-btn:hover:not(:disabled){border-color:var(--wb-blue-border);color:var(--wb-blue)}
+.heluo-wb-delivery-pg-btn.on{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue);font-weight:700}
+.heluo-wb-delivery-pg-btn:disabled{opacity:.45;cursor:not-allowed}
+.heluo-wb-delivery-det-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.heluo-wb-delivery-back{
+  height:24px;padding:0 8px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--wb-border);
+  background:var(--wb-surface);color:var(--wb-text-sub);font-size:11px;cursor:pointer;flex-shrink:0;
+}
+.heluo-wb-delivery-back:hover{border-color:var(--wb-blue-border);color:var(--wb-blue)}
+.heluo-wb-delivery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.heluo-wb-delivery-kv{background:var(--wb-surface);border:1px solid var(--wb-border-soft);border-radius:var(--dsw-radius-md,8px);padding:6px 8px;min-width:0}
+.heluo-wb-delivery-kv-k{font-size:10.5px;color:var(--wb-text-light)}
+.heluo-wb-delivery-kv-v{font-size:11.5px;font-weight:600;color:var(--wb-text);font-family:var(--wb-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.heluo-wb-delivery-req{background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--dsw-radius-md,8px);overflow:hidden}
+.heluo-wb-delivery-req-hd{
+  padding:7px 10px;background:var(--wb-sub-bg);border-bottom:1px solid var(--wb-border-soft);
+  display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;font-size:11.5px;
+}
+.heluo-wb-delivery-grp-hd{
+  padding:5px 10px;background:color-mix(in srgb,var(--wb-sub-bg) 60%,var(--wb-surface));
+  border-bottom:1px solid var(--wb-border-soft);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--wb-text-sub);cursor:pointer;
+}
+.heluo-wb-delivery-srv{
+  margin:6px 8px;padding:9px 11px;border-radius:var(--dsw-radius-md,8px);
+  border:1px solid var(--wb-border-soft);background:var(--wb-surface);
+  cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .14s,background .14s;
+}
+.heluo-wb-delivery-srv:hover{border-color:var(--wb-blue-border)}
+.heluo-wb-delivery-srv.sel{border-color:var(--wb-blue-border);background:var(--wb-blue-soft)}
+.heluo-wb-delivery-srv-line1{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;min-width:0}
+.heluo-wb-delivery-ip{font-family:var(--wb-mono);font-weight:600;color:var(--wb-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heluo-wb-delivery-ctr-box{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0}
+.heluo-wb-delivery-ctr-r1{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.heluo-wb-delivery-ctr-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.heluo-wb-delivery-ctr-pill{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:var(--dsw-radius-sm,6px);font-size:11px;line-height:1.35;
+}
+.heluo-wb-delivery-ctr-pill.cluster{background:var(--wb-blue-soft);border:1px solid var(--wb-blue-border);color:var(--wb-blue);font-weight:600}
+.heluo-wb-delivery-ctr-pill.ns{background:var(--wb-sub-bg);border:1px solid var(--wb-border);color:var(--wb-text);font-weight:500}
+.heluo-wb-delivery-ctr-pill .k{font-weight:400;opacity:.78}
+.heluo-wb-delivery-ctr-pill .v{font-family:var(--wb-mono);overflow-wrap:anywhere}
+.heluo-wb-delivery-ctr-r2{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px;line-height:1.4}
+.heluo-wb-delivery-ctr-item{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.heluo-wb-delivery-ctr-item .k{color:var(--wb-text-muted);font-size:11px;flex-shrink:0}
+.heluo-wb-delivery-ctr-item .v{font-family:var(--wb-mono);font-weight:600;color:var(--wb-text);overflow-wrap:anywhere}
+.heluo-wb-delivery-ctr-item .v.deploy{font-weight:700}
+.heluo-wb-delivery-nodes{display:flex;align-items:flex-start;justify-content:space-between;gap:0;overflow-x:auto;padding:2px 0}
+.heluo-wb-delivery-nd{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;flex:1 1 0;min-width:56px;text-align:center}
+.heluo-wb-delivery-nd-dot{
+  width:16px;height:16px;border-radius:99px;font-size:10px;font-weight:700;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:var(--wb-idle);color:var(--wb-on-primary);
+}
+.heluo-wb-delivery-nd-dot.success{background:var(--wb-green);color:var(--wb-on-primary)}
+.heluo-wb-delivery-nd-dot.failed{background:var(--wb-red);color:var(--wb-on-primary)}
+.heluo-wb-delivery-nd-dot.running{background:var(--wb-blue);color:var(--wb-on-primary)}
+.heluo-wb-delivery-nd-lbl{margin-top:5px;font-size:10.5px;color:var(--wb-text-muted);text-align:center;line-height:1.3;max-width:76px;word-break:break-all}
+.heluo-wb-delivery-nd.failed .heluo-wb-delivery-nd-lbl{color:var(--wb-red);font-weight:600}
+.heluo-wb-delivery-nd-line{flex:0 0 14px;height:1.5px;margin-top:7.5px;background:var(--wb-border);align-self:flex-start}
+.heluo-wb-delivery-nd-line.success{background:var(--wb-green)}
+.heluo-wb-delivery-nd-line.failed{background:var(--wb-red)}
+.heluo-wb-delivery-nd-line.running{background:var(--wb-blue)}
+.heluo-wb-delivery-log-box{
+  background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--dsw-radius-md,8px);
+  padding:8px 10px;max-height:260px;overflow:auto;font-family:var(--wb-mono);font-size:11px;line-height:1.5;
+  color:var(--wb-text);white-space:pre-wrap;word-break:break-word;
+}
+.heluo-wb-delivery-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media (max-width:340px){.heluo-wb-kpi-4{grid-template-columns:repeat(2,minmax(0,1fr))}.heluo-wb-rail-5{grid-template-columns:repeat(3,minmax(0,1fr))}.heluo-wb-dg-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.heluo-wb-ss-row,.heluo-wb-ss-assist-row{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.heluo-wb-root,.heluo-wb-root *{transition:none!important;animation:none!important}}
 ${CFG_CSS}`;
@@ -1536,7 +1739,7 @@ ${CFG_CSS}`;
       { key: 'project', label: '项目', phase1: false, exposed: false },
       { key: 'dev', label: '研发', phase1: true, exposed: true },
       { key: 'test', label: '测试', phase1: false, exposed: false },
-      { key: 'delivery', label: '交付', phase1: false, exposed: true },
+      { key: 'delivery', label: '交付', phase1: true, exposed: true },
       { key: 'insight', label: '洞察', phase1: false, exposed: true },
     ];
     const IMPLEMENTED_DOMAINS = Object.freeze(DOMAIN_TABS.filter((d) => d.phase1).map((d) => d.key));
@@ -1660,6 +1863,16 @@ ${CFG_CSS}`;
         apiRequest(`/dev/stories/${encodeURIComponent(String(storyId ?? ''))}/changes`, opts),
       getDevChangeDetail: (changeId, query = null, opts = {}) =>
         apiRequest(`/dev/changes/${encodeURIComponent(String(changeId ?? ''))}/detail`, { ...opts, query }),
+      getDeliveryOptions: (query = null, opts = {}) =>
+        apiRequest('/delivery/cd/options', { ...opts, query }),
+      getDeliverySubSystems: (systemId, opts = {}) =>
+        apiRequest('/delivery/cd/subsystems', { ...opts, query: { systemId: String(systemId ?? '') } }),
+      getDeliveryGroups: (query = null, opts = {}) =>
+        apiRequest('/delivery/cd/groups', { ...opts, query }),
+      getDeliveryGroupDetail: (groupId, query = null, opts = {}) =>
+        apiRequest(`/delivery/cd/groups/${encodeURIComponent(String(groupId ?? ''))}/detail`, { ...opts, query }),
+      getDeliveryJobLog: (query = null, opts = {}) =>
+        apiRequest('/delivery/cd/job-log', { ...opts, query }),
       listMyReqDocs: (query, opts = {}) => apiRequest('/rmp/my-docs', { ...opts, query }),
       listProposableOaDocs: (query, opts = {}) => apiRequest('/rmp/oa/proposable', { ...opts, query }),
       submitOaProposal: (body, opts = {}) => apiRequest('/rmp/oa/propose', { ...opts, method: 'POST', body }),
@@ -10129,8 +10342,1231 @@ ${CFG_CSS}`;
     // §6.4 Testing Domain (Phase 2 Reserved)
     // 二期「测试」域视图组件与专属弹窗占位：请仅在此区块编写并在 §6.7 注册 test。
 
-    // §6.5 Delivery (CICD) Domain (Phase 2 Reserved)
-    // 二期「交付（CICD）」域视图组件与专属弹窗占位：请仅在此区块编写并在 §6.7 注册 delivery。
+    // §6.5 Delivery (CICD) Domain
+    const DELIVERY_PIPELINE_STATE_LABELS = Object.freeze({
+      success: '部署成功',
+      'condition-success': '条件成功',
+      failed: '部署失败',
+      deploying: '部署中',
+      'wait-deploy': '等待部署',
+      'wait-review': '等待审批',
+      'wait-confirm': '等待验证',
+      'wait-handle': '等待处理',
+      'fort-wait-confirm': '金丝雀等待验证',
+      'fort-wait-handle': '金丝雀等待处理',
+      canceled: '已取消',
+      expired: '已过期',
+    });
+    const DELIVERY_APPROVAL_LABELS = Object.freeze({
+      approved: '已通过',
+      rejected: '未通过',
+      'wait-review': '等待评审',
+      'jenkins-auto-deploy': '自动触发',
+    });
+    const DELIVERY_SERVER_STATUS_LABELS = Object.freeze({
+      0: '部署中',
+      1: '部署成功',
+      2: '部署失败',
+    });
+    const DELIVERY_DEPLOY_TYPES = Object.freeze({
+      0: { label: '容器', cls: 't0' },
+      1: { label: '虚拟机', cls: 't1' },
+      2: { label: '数据库（Oracle/MySQL）', cls: 't2' },
+      3: { label: 'OceanBase', cls: 't3' },
+      6: { label: '数栈', cls: 't6' },
+    });
+    const DELIVERY_SUBTABS = Object.freeze([
+      { key: 'ci', label: 'CI 持续集成' },
+      { key: 'cd', label: 'CD 持续交付' },
+      { key: 'release', label: '测试发版' },
+    ]);
+    const DELIVERY_STATE_FILTER_OPTIONS = Object.freeze([
+      { key: 'all', label: '全部' },
+      { key: 'success', label: '成功' },
+      { key: 'failed', label: '失败' },
+      { key: 'running', label: '运行中' },
+    ]);
+    const DELIVERY_LIST_REFRESH_MS = 30000;
+    const DELIVERY_DETAIL_REFRESH_MS = 10000;
+
+    function deliveryStatusCode(v) {
+      if (v === undefined || v === null) return '';
+      if (typeof v === 'object') return String(v.code ?? v.id ?? v.value ?? v.state ?? '').trim();
+      return String(v).trim();
+    }
+
+    function deliveryStatusText(v, dict) {
+      if (v === undefined || v === null) return '--';
+      if (typeof v === 'object') {
+        if (v.name && String(v.name).trim()) return String(v.name).trim();
+        const c = deliveryStatusCode(v);
+        return (dict && dict[c]) || c || '--';
+      }
+      const s = String(v).trim();
+      return (dict && dict[s]) || s || '--';
+    }
+
+    function deliveryStateKind(v) {
+      const c = deliveryStatusCode(v).toLowerCase();
+      if (c === 'success' || c === 'condition-success') return 'success';
+      if (c === 'failed' || c === 'failure') return 'failed';
+      if (c === 'deploying' || c === 'running' || c === 'in_progress') return 'running';
+      return 'skipped';
+    }
+
+    function deliveryServerKind(v) {
+      const c = deliveryStatusCode(v).toLowerCase();
+      if (c === '1' || c === 'success') return 'success';
+      if (c === '2' || c === 'failed' || c === 'failure') return 'failed';
+      if (c === '0' || c === 'deploying' || c === 'running') return 'running';
+      return 'skipped';
+    }
+
+    function deliveryNodeKind(n) {
+      const res = String(n?.result ?? '').toUpperCase();
+      const st = String(n?.state ?? '').toUpperCase();
+      if (res === 'SUCCESS') return 'success';
+      if (res === 'FAILURE' || res === 'FAILED' || res === 'ABORTED') return 'failed';
+      if (st === 'RUNNING' || st === 'IN_PROGRESS' || st === 'QUEUED') return 'running';
+      return 'skipped';
+    }
+
+    function deliveryFormatYmd(v) {
+      if (!v) return '--';
+      const s = String(v).trim();
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})/u);
+      return m ? m[1] : s;
+    }
+
+    function deliveryValidBuildNum(v) {
+      if (v === undefined || v === null) return '';
+      const s = String(v).trim();
+      return (!s || s === '0') ? '' : s;
+    }
+
+    function deliveryResolveRef(req, lg, srv = null) {
+      const ent = lg?.deployRequestEntity ?? null;
+      let srvHit = null;
+      if (Array.isArray(lg?.groupServerLogs)) {
+        for (const g of lg.groupServerLogs) {
+          for (const s of (g.serverLogs || [])) {
+            if (deliveryValidBuildNum(s?.buildNum)) {
+              srvHit = s;
+              break;
+            }
+          }
+          if (srvHit) break;
+        }
+        if (!srvHit) {
+          const g0 = lg.groupServerLogs[0];
+          srvHit = (g0?.serverLogs && g0.serverLogs[0]) || null;
+        }
+      }
+      const lineId = String(
+        srv?.pipelineId || srvHit?.pipelineId || req?.pipelineId || ent?.pipelineId || '',
+      ).trim();
+      const buildNum = deliveryValidBuildNum(srv?.buildNum)
+        || deliveryValidBuildNum(srvHit?.buildNum)
+        || deliveryValidBuildNum(req?.pipelineBuildNumber)
+        || deliveryValidBuildNum(ent?.pipelineBuildNumber)
+        || '';
+      return { lineId, buildNum };
+    }
+
+    function deliverySanitizeConsoleHtml(raw) {
+      return String(raw ?? '')
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/giu, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/giu, '');
+    }
+
+    function deliveryHtmlToPlain(raw) {
+      return String(raw ?? '')
+        .replace(/<br\s*\/?>/giu, '\n')
+        .replace(/<\/(?:div|p|li|tr|pre)>/giu, '\n')
+        .replace(/<[^>]+>/gu, '')
+        .replace(/&nbsp;/giu, ' ')
+        .replace(/&lt;/giu, '<')
+        .replace(/&gt;/giu, '>')
+        .replace(/&amp;/giu, '&')
+        .replace(/\n{3,}/gu, '\n\n')
+        .trim();
+    }
+
+    function deliveryIsDetailTerminal(detail, group) {
+      const reqs = Array.isArray(detail?.requests) ? detail.requests : [];
+      const slgs = detail?.serverLogGroups || {};
+      if (reqs.length) {
+        let hasRunningSrv = false;
+        let srvTotal = 0;
+        let srvTerminal = 0;
+        for (const r of reqs) {
+          const groups = Array.isArray(slgs[r.id]?.groupServerLogs) ? slgs[r.id].groupServerLogs : [];
+          for (const g of groups) {
+            for (const s of (g.serverLogs || [])) {
+              srvTotal += 1;
+              const sk = deliveryServerKind(s.deployStatus);
+              if (sk === 'running') hasRunningSrv = true;
+              else if (sk === 'success' || sk === 'failed') srvTerminal += 1;
+            }
+          }
+        }
+        if (hasRunningSrv) return false;
+        const kinds = reqs.map((r) => deliveryStateKind(r.pipelineState));
+        if (kinds.some((k) => k === 'running')) return false;
+        if (kinds.every((k) => k === 'success' || k === 'failed')) return true;
+        if (srvTotal > 0 && srvTerminal === srvTotal) return true;
+        return false;
+      }
+      const gk = deliveryStateKind(group?.pipelineState);
+      return gk === 'success' || gk === 'failed';
+    }
+
+    function DeliveryDeployTypeBadge({ deployType }) {
+      const key = String(deployType ?? '').trim();
+      const meta = DELIVERY_DEPLOY_TYPES[key];
+      if (!meta) return null;
+      return h('span', { className: `heluo-wb-delivery-type ${meta.cls}` }, meta.label);
+    }
+
+    function DeliveryContainerHead({ params, statusText, statusKind }) {
+      if (!params) return null;
+      const pills = [];
+      if (params.cluster) {
+        pills.push(
+          h(
+            'span',
+            { key: 'cluster', className: 'heluo-wb-delivery-ctr-pill cluster' },
+            h('span', { className: 'k' }, '集群'),
+            h('span', { className: 'v' }, params.cluster),
+          ),
+        );
+      }
+      if (params.namespace) {
+        pills.push(
+          h(
+            'span',
+            { key: 'ns', className: 'heluo-wb-delivery-ctr-pill ns' },
+            h('span', { className: 'k' }, '命名空间'),
+            h('span', { className: 'v' }, params.namespace),
+          ),
+        );
+      }
+      if (!pills.length) {
+        pills.push(h('span', { key: 'fallback', className: 'heluo-wb-delivery-type t0' }, '容器'));
+      }
+      const row2 = [];
+      if (params.deployment_name) {
+        row2.push(
+          h(
+            'span',
+            { key: 'dep', className: 'heluo-wb-delivery-ctr-item' },
+            h('span', { className: 'k' }, '部署'),
+            h('span', { className: 'v deploy' }, params.deployment_name),
+          ),
+        );
+      }
+      if (params.deployment_name && params.configmap_name) {
+        row2.push(h('span', { key: 'sep', style: { color: 'var(--wb-border)' } }, '|'));
+      }
+      if (params.configmap_name) {
+        row2.push(
+          h(
+            'span',
+            { key: 'cm', className: 'heluo-wb-delivery-ctr-item' },
+            h('span', { className: 'k' }, '配置字典'),
+            h('span', { className: 'v' }, params.configmap_name),
+          ),
+        );
+      }
+      return h(
+        'div',
+        { className: 'heluo-wb-delivery-ctr-box' },
+        h(
+          'div',
+          { className: 'heluo-wb-delivery-ctr-r1' },
+          h('span', { className: 'heluo-wb-delivery-ctr-pills' }, ...pills),
+          h('span', { className: `heluo-wb-delivery-srv-status ${statusKind}` }, statusText),
+        ),
+        row2.length ? h('div', { className: 'heluo-wb-delivery-ctr-r2' }, ...row2) : null,
+      );
+    }
+
+    function DeliveryNodesStrip({ nodes }) {
+      if (!Array.isArray(nodes) || !nodes.length) return null;
+      const children = [];
+      let prevKind = 'skipped';
+      nodes.forEach((n, idx) => {
+        const kind = deliveryNodeKind(n);
+        const ico = kind === 'success' ? '✓' : kind === 'failed' ? '✕' : kind === 'running' ? '…' : '–';
+        if (idx > 0) {
+          children.push(h('span', { key: `l-${idx}`, className: `heluo-wb-delivery-nd-line ${prevKind}` }));
+        }
+        children.push(
+          h(
+            'span',
+            { key: `n-${n.id || idx}`, className: `heluo-wb-delivery-nd ${kind}` },
+            h('span', { className: `heluo-wb-delivery-nd-dot ${kind}` }, ico),
+            h('span', { className: 'heluo-wb-delivery-nd-lbl' }, n.name),
+          ),
+        );
+        prevKind = kind;
+      });
+      return h('div', { className: 'heluo-wb-delivery-nodes' }, ...children);
+    }
+
+    function DeliveryComboBox({ label, value, options, onSelect, placeholder = '全部' }) {
+      const [open, setOpen] = useState(false);
+      const [text, setText] = useState('');
+      const chosen = useMemo(
+        () => (options || []).find((o) => String(o.id) === String(value)) || null,
+        [options, value],
+      );
+      const displayVal = open ? text : (chosen ? chosen.label : '');
+      const filtered = useMemo(() => {
+        const q = String(text || '').trim().toLowerCase();
+        if (!q) return (options || []).slice(0, 60);
+        return (options || []).filter((o) => {
+          const hay = `${o.label || ''} ${o.subLabel || ''} ${o.id || ''}`.toLowerCase();
+          return hay.includes(q);
+        }).slice(0, 60);
+      }, [options, text]);
+
+      return h(
+        'label',
+        { className: 'heluo-wb-delivery-dim' },
+        h('span', { className: 'heluo-wb-delivery-dim-lbl' }, label),
+        h(
+          'span',
+          { className: 'heluo-wb-delivery-combo' },
+          h('input', {
+            type: 'text',
+            value: displayVal,
+            placeholder,
+            title: chosen?.subLabel ? `${chosen.label} ${chosen.subLabel}` : displayVal,
+            autoComplete: 'off',
+            spellCheck: false,
+            onFocus: () => {
+              setText('');
+              setOpen(true);
+            },
+            onChange: (e) => {
+              setText(e.target.value);
+              if (!open) setOpen(true);
+            },
+            onBlur: () => {
+              setTimeout(() => setOpen(false), 120);
+            },
+          }),
+          (value || displayVal)
+            ? h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-delivery-clear',
+                title: `清空${label}`,
+                onMouseDown: (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setText('');
+                  setOpen(false);
+                  onSelect('');
+                },
+              },
+              '×',
+            )
+            : null,
+          open
+            ? h(
+              'div',
+              { className: 'heluo-wb-delivery-panel' },
+              filtered.length
+                ? filtered.map((opt) =>
+                  h(
+                    'button',
+                    {
+                      key: opt.id,
+                      type: 'button',
+                      className: `heluo-wb-delivery-opt${String(opt.id) === String(value) ? ' on' : ''}`,
+                      onMouseDown: (e) => {
+                        e.preventDefault();
+                        setText('');
+                        setOpen(false);
+                        onSelect(opt.id);
+                      },
+                    },
+                    h('span', { className: 'heluo-wb-delivery-opt-main' }, opt.label),
+                    opt.subLabel ? h('span', { className: 'heluo-wb-delivery-opt-sub' }, opt.subLabel) : null,
+                  ))
+                : h('div', { style: { padding: '8px', fontSize: '11px', color: 'var(--wb-text-light)', textAlign: 'center' } }, '无匹配项'),
+            )
+            : null,
+        ),
+      );
+    }
+
+    function DeliveryDomain({
+      refreshToken = 0,
+      onLoadingChange,
+      onDeliverDraft,
+      brandLabels = DEFAULT_BRAND_LABELS,
+    }) {
+      const dopLabel = brandLabels?.dopPlatformName || 'DOP';
+      const [subTab, setSubTab] = useState('cd');
+      const [systems, setSystems] = useState([]);
+      const [parentEnvs, setParentEnvs] = useState([]);
+      const [subSystems, setSubSystems] = useState([]);
+
+      const [sysId, setSysId] = useState('');
+      const [subId, setSubId] = useState('');
+      const [envName, setEnvName] = useState('');
+      const [stateFilter, setStateFilter] = useState('all');
+      const [pageNum, setPageNum] = useState(1);
+
+      const [listData, setListData] = useState({ items: [], totalItems: 0, totalPages: 1 });
+      const [listLoading, setListLoading] = useState(true);
+      const [listRefreshing, setListRefreshing] = useState(false);
+      const [listError, setListError] = useState('');
+      const [listRefreshedAt, setListRefreshedAt] = useState(null);
+      const [listAutoRefresh, setListAutoRefresh] = useState(true);
+
+      const [activeGroup, setActiveGroup] = useState(null);
+      const [detailData, setDetailData] = useState(null);
+      const [detailLoading, setDetailLoading] = useState(false);
+      const [detailRefreshing, setDetailRefreshing] = useState(false);
+      const [detailError, setDetailError] = useState('');
+      const [detailRefreshedAt, setDetailRefreshedAt] = useState(null);
+      const [detailAutoRefresh, setDetailAutoRefresh] = useState(true);
+      const [detailTerminalStopped, setDetailTerminalStopped] = useState(false);
+      const [detailForceAuto, setDetailForceAuto] = useState(false);
+
+      const [closedReqs, setClosedReqs] = useState({});
+      const [closedGroups, setClosedGroups] = useState({});
+      const [selKey, setSelKey] = useState('');
+      const [logState, setLogState] = useState({ loading: false, error: '', html: '', lineId: '', num: '' });
+
+      useEffect(() => {
+        if (typeof onLoadingChange === 'function') {
+          onLoadingChange(Boolean(listLoading || listRefreshing || detailLoading || detailRefreshing));
+        }
+        return () => {
+          if (typeof onLoadingChange === 'function') onLoadingChange(false);
+        };
+      }, [listLoading, listRefreshing, detailLoading, detailRefreshing, onLoadingChange]);
+
+      // 加载筛选字典（系统 + 父环境）
+      useEffect(() => {
+        const ac = new AbortController();
+        workbenchApi.getDeliveryOptions(null, { signal: ac.signal })
+          .then((res) => {
+            if (!ac.signal.aborted && res?.ok) {
+              setSystems(Array.isArray(res.systems) ? res.systems : []);
+              setParentEnvs(Array.isArray(res.parentEnvs) ? res.parentEnvs : []);
+            }
+          })
+          .catch(() => {});
+        return () => ac.abort();
+      }, [refreshToken]);
+
+      // 选系统后按需拉取子系统
+      useEffect(() => {
+        if (!sysId) {
+          setSubSystems([]);
+          return undefined;
+        }
+        const ac = new AbortController();
+        workbenchApi.getDeliverySubSystems(sysId, { signal: ac.signal })
+          .then((res) => {
+            if (!ac.signal.aborted && res?.ok) {
+              setSubSystems(Array.isArray(res.items) ? res.items : []);
+            }
+          })
+          .catch(() => {});
+        return () => ac.abort();
+      }, [sysId]);
+
+      const loadList = useCallback(async ({ silent = false, signal } = {}) => {
+        if (silent) setListRefreshing(true);
+        else {
+          setListLoading(true);
+          setListError('');
+        }
+        try {
+          const res = await workbenchApi.getDeliveryGroups({
+            pageNum,
+            pageSize: 15,
+            systemId: sysId,
+            subSystemId: subId,
+            envGroupName: envName,
+            stateFilter,
+          }, { signal });
+          if (signal?.aborted) return;
+          setListData({
+            items: Array.isArray(res?.items) ? res.items : [],
+            totalItems: Number(res?.totalItems ?? 0),
+            totalPages: Math.max(1, Number(res?.totalPages ?? 1)),
+          });
+          setListRefreshedAt(Date.now());
+          setListError('');
+        } catch (err) {
+          if (signal?.aborted || err?.name === 'AbortError') return;
+          if (!silent) setListError(err?.message || '部署任务加载失败');
+        } finally {
+          if (!signal?.aborted) {
+            setListLoading(false);
+            setListRefreshing(false);
+          }
+        }
+      }, [pageNum, sysId, subId, envName, stateFilter]);
+
+      useEffect(() => {
+        const ac = new AbortController();
+        void loadList({ silent: false, signal: ac.signal });
+        return () => ac.abort();
+      }, [loadList, refreshToken]);
+
+      // 列表页 30 秒静默自动刷新
+      useEffect(() => {
+        if (subTab !== 'cd' || activeGroup || !listAutoRefresh) return undefined;
+        let cancelled = false;
+        let timer = null;
+        const schedule = () => {
+          timer = setTimeout(async () => {
+            if (cancelled) return;
+            await loadList({ silent: true });
+            if (!cancelled) schedule();
+          }, DELIVERY_LIST_REFRESH_MS);
+        };
+        schedule();
+        return () => {
+          cancelled = true;
+          if (timer) clearTimeout(timer);
+        };
+      }, [subTab, activeGroup, listAutoRefresh, loadList]);
+
+      const loadJobLog = useCallback(async (lineId, num, { silent = false, signal } = {}) => {
+        const cleanLine = String(lineId ?? '').trim();
+        const cleanNum = deliveryValidBuildNum(num);
+        if (!cleanLine || !cleanNum) {
+          setLogState({ loading: false, error: '', html: '', lineId: cleanLine, num: cleanNum });
+          return;
+        }
+        if (!silent) {
+          setLogState((prev) => ({ ...prev, loading: true, error: '', lineId: cleanLine, num: cleanNum }));
+        }
+        try {
+          const res = await workbenchApi.getDeliveryJobLog({ lineId: cleanLine, num: cleanNum }, { signal });
+          if (signal?.aborted) return;
+          setLogState({
+            loading: false,
+            error: '',
+            html: String(res?.consoleLog ?? ''),
+            lineId: cleanLine,
+            num: cleanNum,
+          });
+        } catch (err) {
+          if (signal?.aborted || err?.name === 'AbortError') return;
+          setLogState((prev) => ({
+            ...prev,
+            loading: false,
+            error: err?.message || '流水线日志拉取失败',
+          }));
+        }
+      }, []);
+
+      const loadDetail = useCallback(async (grp, { silent = false, signal } = {}) => {
+        if (!grp?.id) return;
+        if (silent) setDetailRefreshing(true);
+        else {
+          setDetailLoading(true);
+          setDetailError('');
+        }
+        try {
+          const res = await workbenchApi.getDeliveryGroupDetail(grp.id, {
+            groupRequestId: grp.groupRequestId || '',
+            deployType: grp.deployType || '',
+          }, { signal });
+          if (signal?.aborted) return;
+          setDetailData(res);
+          setDetailRefreshedAt(Date.now());
+          setDetailError('');
+          const terminal = deliveryIsDetailTerminal(res, grp);
+          if (terminal && !detailForceAuto) {
+            setDetailTerminalStopped(true);
+          } else {
+            setDetailTerminalStopped(false);
+          }
+          const reqs = Array.isArray(res?.requests) ? res.requests : [];
+          if (reqs.length) {
+            const firstReq = reqs[0];
+            const lg = res?.serverLogGroups?.[firstReq.id] || null;
+            const ref = deliveryResolveRef(firstReq, lg);
+            if (ref.lineId && ref.buildNum) {
+              void loadJobLog(ref.lineId, ref.buildNum, { silent, signal });
+            }
+          }
+        } catch (err) {
+          if (signal?.aborted || err?.name === 'AbortError') return;
+          if (!silent) setDetailError(err?.message || '部署详情加载失败');
+        } finally {
+          if (!signal?.aborted) {
+            setDetailLoading(false);
+            setDetailRefreshing(false);
+          }
+        }
+      }, [detailForceAuto, loadJobLog]);
+
+      useEffect(() => {
+        if (!activeGroup) return undefined;
+        const ac = new AbortController();
+        void loadDetail(activeGroup, { silent: false, signal: ac.signal });
+        return () => ac.abort();
+      }, [activeGroup, loadDetail]);
+
+      // 详情页 10 秒静默自动刷新（终态自动停止）
+      useEffect(() => {
+        if (!activeGroup || !detailAutoRefresh || detailTerminalStopped) return undefined;
+        let cancelled = false;
+        let timer = null;
+        const schedule = () => {
+          timer = setTimeout(async () => {
+            if (cancelled) return;
+            await loadDetail(activeGroup, { silent: true });
+            if (!cancelled) schedule();
+          }, DELIVERY_DETAIL_REFRESH_MS);
+        };
+        schedule();
+        return () => {
+          cancelled = true;
+          if (timer) clearTimeout(timer);
+        };
+      }, [activeGroup, detailAutoRefresh, detailTerminalStopped, loadDetail]);
+
+      const sysOptions = useMemo(
+        () => systems.map((s) => ({ id: s.id, label: s.code || s.name || s.id, subLabel: s.name && s.name !== s.code ? s.name : '' })),
+        [systems],
+      );
+      const subOptions = useMemo(
+        () => subSystems.map((s) => ({ id: s.id, label: s.code || s.name || s.id, subLabel: s.name && s.name !== s.code ? s.name : '' })),
+        [subSystems],
+      );
+      const envOptions = useMemo(
+        () => parentEnvs.map((e) => ({ id: e, label: e, subLabel: '' })),
+        [parentEnvs],
+      );
+
+      const triggerDeliveryPrompt = (mode) => {
+        if (!activeGroup || typeof onDeliverDraft !== 'function') return;
+        const sysLabel = [activeGroup.systemCode, activeGroup.systemName].filter(Boolean).join(' ') || '--';
+        const subLabel = [activeGroup.subSystemCode, activeGroup.subSystemName].filter(Boolean).join(' ') || '--';
+        const stText = deliveryStatusText(activeGroup.pipelineState, DELIVERY_PIPELINE_STATE_LABELS);
+        const plainLog = deliveryHtmlToPlain(logState.html);
+        const tailLog = plainLog.length > 6000 ? plainLog.slice(-6000) : plainLog;
+        const title = mode === 'troubleshoot' ? '发起部署失败排查' : '解释部署日志';
+        const head = mode === 'troubleshoot'
+          ? '请帮我排查以下 DOP-CDS 自动化部署任务的异常原因，并给出定位思路与修复建议（只分析，不要直接执行发布或回滚）：'
+          : '请帮我逐段解释以下 DOP-CDS 部署流水线控制台日志的关键执行阶段、告警和报错原因：';
+        const prompt = [
+          head,
+          '',
+          `- 系统：${sysLabel}`,
+          `- 子系统：${subLabel}`,
+          `- 环境：${activeGroup.envGroupName || '--'}`,
+          `- 当前状态：${stText}`,
+          `- 上线日期：${deliveryFormatYmd(activeGroup.onlineDate)}`,
+          `- 流水线 / 构建号：${logState.lineId || '--'} / #${logState.num || '--'}`,
+          '',
+          '### 控制台日志片段',
+          '```text',
+          tailLog || '（暂无控制台日志，请先选择对应流水线实例或刷新日志）',
+          '```',
+        ].join('\n');
+        void onDeliverDraft({ prompt, title });
+      };
+
+      const fmtClock = (ts) => (ts ? new Date(ts).toLocaleTimeString('zh-CN', { hour12: false }) : '--');
+
+      const subTabsBar = h(
+        'div',
+        { className: 'heluo-wb-delivery-subtabs', role: 'tablist', 'aria-label': '交付子模块' },
+        ...DELIVERY_SUBTABS.map((tab) =>
+          h(
+            'button',
+            {
+              key: tab.key,
+              type: 'button',
+              role: 'tab',
+              'aria-selected': subTab === tab.key,
+              className: `heluo-wb-delivery-subtab${subTab === tab.key ? ' active' : ''}`,
+              onClick: () => {
+                setSubTab(tab.key);
+                if (tab.key !== 'cd') {
+                  setActiveGroup(null);
+                  setDetailData(null);
+                  setSelKey('');
+                }
+              },
+            },
+            tab.label,
+          )),
+      );
+
+      // CI / 测试发版占位视图
+      if (subTab !== 'cd') {
+        const activeMeta = DELIVERY_SUBTABS.find((t) => t.key === subTab) || DELIVERY_SUBTABS[0];
+        return h(
+          'div',
+          { className: 'heluo-wb-delivery-wrap', 'data-testid': `wb-delivery-${subTab}` },
+          subTabsBar,
+          h(
+            'div',
+            { className: 'heluo-wb-delivery-placeholder' },
+            h('div', { className: 'heluo-wb-delivery-placeholder-title' }, `${activeMeta.label} 接入中`),
+            h(
+              'div',
+              { className: 'heluo-wb-delivery-placeholder-desc' },
+              `${activeMeta.label} 接口正在对接，当前可切换至「CD 持续交付」查看自动化部署任务与实时日志。`,
+            ),
+          ),
+        );
+      }
+
+      // 详情视图
+      if (activeGroup) {
+        const stKind = deliveryStateKind(activeGroup.pipelineState);
+        const stText = deliveryStatusText(activeGroup.pipelineState, DELIVERY_PIPELINE_STATE_LABELS);
+        const apText = deliveryStatusText(activeGroup.approvalState, DELIVERY_APPROVAL_LABELS);
+        const subFull = [activeGroup.subSystemCode, activeGroup.subSystemName].filter(Boolean).join(' ');
+        const isContainerTask = String(activeGroup.deployType ?? '') === '0';
+        const autoActive = detailAutoRefresh && !detailTerminalStopped;
+        const autoLabel = detailTerminalStopped
+          ? '○ 终态已停刷新'
+          : (detailAutoRefresh ? '● 自动刷新 10s' : '○ 自动刷新已停');
+        const reqs = Array.isArray(detailData?.requests) ? detailData.requests : [];
+        const slgs = detailData?.serverLogGroups || {};
+        const pNodes = detailData?.pipelineNodes || {};
+        const pParams = detailData?.pipelineParams || {};
+
+        return h(
+          'div',
+          { className: 'heluo-wb-delivery-wrap', 'data-testid': 'wb-delivery-detail' },
+          subTabsBar,
+          h(
+            'div',
+            { className: 'heluo-wb-delivery-det-head' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-delivery-back',
+                onClick: () => {
+                  setActiveGroup(null);
+                  setDetailData(null);
+                  setSelKey('');
+                  setLogState({ loading: false, error: '', html: '', lineId: '', num: '' });
+                },
+              },
+              '← 返回',
+            ),
+            h(
+              'span',
+              { className: 'heluo-wb-delivery-sys', style: { flex: 1 } },
+              activeGroup.systemCode ? h('span', { className: 'heluo-wb-delivery-sys-code' }, activeGroup.systemCode) : null,
+              activeGroup.systemName || '--',
+            ),
+            h(
+              'span',
+              { className: 'heluo-wb-delivery-st-wrap' },
+              h('span', { className: `heluo-wb-delivery-dot ${stKind}` }),
+              h('span', { className: `heluo-wb-delivery-st-text ${stKind}` }, stText),
+              h('span', { className: 'heluo-wb-delivery-tag' }, apText),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-delivery-sub-row' },
+            h(DeliveryDeployTypeBadge, { deployType: activeGroup.deployType }),
+            h(
+              'span',
+              { className: 'heluo-wb-delivery-sub-txt', title: subFull },
+              h('span', { className: 'heluo-wb-delivery-sub-code' }, activeGroup.subSystemCode || '--'),
+              activeGroup.subSystemName && activeGroup.subSystemName !== activeGroup.subSystemCode
+                ? h('span', { className: 'heluo-wb-delivery-sub-nm' }, activeGroup.subSystemName)
+                : null,
+            ),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-delivery-toolbar' },
+            h(
+              'span',
+              { className: 'heluo-wb-delivery-meta-info' },
+              `最近刷新 ${fmtClock(detailRefreshedAt)}${detailRefreshing ? ' · 刷新中…' : ''}`,
+            ),
+            h(
+              'span',
+              { className: 'heluo-wb-delivery-chips' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: `heluo-wb-delivery-chip${autoActive ? ' on' : ''}`,
+                  title: detailTerminalStopped ? '当前部署已到达终态，点击可重新开启 10 秒轮询' : '每 10 秒自动刷新部署状态与日志',
+                  onClick: () => {
+                    if (detailTerminalStopped) {
+                      setDetailTerminalStopped(false);
+                      setDetailForceAuto(true);
+                      setDetailAutoRefresh(true);
+                    } else {
+                      setDetailAutoRefresh((v) => {
+                        if (v) setDetailForceAuto(false);
+                        return !v;
+                      });
+                    }
+                  },
+                },
+                autoLabel,
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'heluo-wb-delivery-chip',
+                  disabled: detailRefreshing || detailLoading,
+                  onClick: () => void loadDetail(activeGroup, { silent: true }),
+                },
+                detailRefreshing ? '刷新中…' : '刷新',
+              ),
+            ),
+          ),
+          detailLoading ? h(LoadingBar, { text: '正在加载部署详情与流水线状态…' }) : null,
+          detailError
+            ? h('div', { className: 'heluo-wb-err' }, detailError)
+            : null,
+          h(
+            'div',
+            { className: `heluo-wb-delivery-grid${detailRefreshing ? ' heluo-wb-dimmed' : ''}` },
+            h('div', { className: 'heluo-wb-delivery-kv' }, h('div', { className: 'heluo-wb-delivery-kv-k' }, '环境'), h('div', { className: 'heluo-wb-delivery-kv-v' }, activeGroup.envGroupName || '--')),
+            h('div', { className: 'heluo-wb-delivery-kv' }, h('div', { className: 'heluo-wb-delivery-kv-k' }, '上线日期'), h('div', { className: 'heluo-wb-delivery-kv-v' }, deliveryFormatYmd(activeGroup.onlineDate))),
+            h('div', { className: 'heluo-wb-delivery-kv' }, h('div', { className: 'heluo-wb-delivery-kv-k' }, '创建时间'), h('div', { className: 'heluo-wb-delivery-kv-v' }, activeGroup.createDate || '--')),
+            h('div', { className: 'heluo-wb-delivery-kv' }, h('div', { className: 'heluo-wb-delivery-kv-k' }, '制品 / 版本'), h('div', { className: 'heluo-wb-delivery-kv-v', title: activeGroup.artifactName || '--' }, activeGroup.artifactName || '--')),
+          ),
+          ...reqs.map((req) => {
+            const reqOpen = !closedReqs[req.id];
+            const reqKind = deliveryStateKind(req.pipelineState);
+            const reqText = deliveryStatusText(req.pipelineState, DELIVERY_PIPELINE_STATE_LABELS);
+            const lg = slgs[req.id] || null;
+            const groups = Array.isArray(lg?.groupServerLogs) ? lg.groupServerLogs : [];
+            const totalSrvs = groups.reduce((acc, g) => acc + (g.serverLogs?.length || 0), 0);
+            const reqRef = deliveryResolveRef(req, lg);
+            const reqKey = reqRef.lineId && reqRef.buildNum ? `${reqRef.lineId}|${reqRef.buildNum}` : '';
+            const reqCtr = !totalSrvs && reqKey ? pParams[reqKey] : null;
+            const reqNodes = !totalSrvs && reqKey ? pNodes[reqKey] : [];
+
+            return h(
+              'div',
+              { key: req.id, className: 'heluo-wb-delivery-req' },
+              h(
+                'div',
+                {
+                  className: 'heluo-wb-delivery-req-hd',
+                  onClick: () => setClosedReqs((prev) => ({ ...prev, [req.id]: !prev[req.id] })),
+                },
+                h('span', { style: { fontWeight: 600 } }, `${reqOpen ? '▼' : '▶'} ${req.env || activeGroup.envGroupName || '部署批次'}`),
+                h(
+                  'span',
+                  { className: 'heluo-wb-delivery-st-wrap' },
+                  h('span', { className: `heluo-wb-delivery-dot ${reqKind}` }),
+                  h('span', { className: `heluo-wb-delivery-st-text ${reqKind}` }, reqText),
+                ),
+              ),
+              reqOpen
+                ? [
+                  ...groups.map((g) => {
+                    const gkey = `${req.id}|${g.group}`;
+                    const gOpen = !closedGroups[gkey];
+                    const srvs = Array.isArray(g.serverLogs) ? g.serverLogs : [];
+                    const hasAnyIp = srvs.some((s) => Boolean(s.serverIp));
+                    const okCount = srvs.filter((s) => deliveryServerKind(s.deployStatus) === 'success').length;
+                    return h(
+                      'div',
+                      { key: gkey },
+                      h(
+                        'div',
+                        {
+                          className: 'heluo-wb-delivery-grp-hd',
+                          onClick: () => setClosedGroups((prev) => ({ ...prev, [gkey]: !prev[gkey] })),
+                        },
+                        h('span', null, `${gOpen ? '▼' : '▶'} 分组 ${g.group}`),
+                        h('span', null, (isContainerTask && !hasAnyIp) ? '容器' : `${okCount}/${srvs.length} 台`),
+                      ),
+                      gOpen
+                        ? srvs.map((s) => {
+                          const sKey = `${req.id}/${g.group}/${s.id}`;
+                          const sKind = deliveryServerKind(s.deployStatus);
+                          const sText = deliveryStatusText(s.deployStatus, DELIVERY_SERVER_STATUS_LABELS);
+                          const sref = deliveryResolveRef(req, lg, s);
+                          const pKey = sref.lineId && sref.buildNum ? `${sref.lineId}|${sref.buildNum}` : '';
+                          const ctr = (!s.serverIp && pKey) ? pParams[pKey] : null;
+                          const nodes = pKey ? pNodes[pKey] : [];
+                          return h(
+                            'div',
+                            {
+                              key: sKey,
+                              className: `heluo-wb-delivery-srv${selKey === sKey ? ' sel' : ''}`,
+                              onClick: () => {
+                                setSelKey(sKey);
+                                if (sref.lineId && sref.buildNum) {
+                                  void loadJobLog(sref.lineId, sref.buildNum);
+                                }
+                              },
+                            },
+                            ctr
+                              ? h(DeliveryContainerHead, { params: ctr, statusText: sText, statusKind: sKind })
+                              : h(
+                                'div',
+                                { className: 'heluo-wb-delivery-srv-line1' },
+                                h('span', { className: 'heluo-wb-delivery-ip' }, s.serverIp || '--'),
+                                h('span', { className: `heluo-wb-delivery-srv-status ${sKind}` }, sText),
+                              ),
+                            h(DeliveryNodesStrip, { nodes }),
+                          );
+                        })
+                        : null,
+                    );
+                  }),
+                  (!totalSrvs && (reqCtr || (reqNodes && reqNodes.length)))
+                    ? h(
+                      'div',
+                      {
+                        key: `ctr-${req.id}`,
+                        className: 'heluo-wb-delivery-srv',
+                        onClick: () => {
+                          if (reqRef.lineId && reqRef.buildNum) {
+                            void loadJobLog(reqRef.lineId, reqRef.buildNum);
+                          }
+                        },
+                      },
+                      reqCtr ? h(DeliveryContainerHead, { params: reqCtr, statusText: reqText, statusKind: reqKind }) : null,
+                      h(DeliveryNodesStrip, { nodes: reqNodes }),
+                    )
+                    : null,
+                ]
+                : null,
+            );
+          }),
+          h(
+            'div',
+            { style: { display: 'flex', flexDirection: 'column', gap: '5px' } },
+            h(
+              'div',
+              { className: 'heluo-wb-delivery-toolbar' },
+              h('span', { style: { fontSize: '11.5px', fontWeight: 600 } }, '流水线控制台日志'),
+              h('span', { className: 'heluo-wb-delivery-meta-info' }, logState.num ? `#${logState.num}` : '--'),
+            ),
+            logState.loading
+              ? h(LoadingBar, { text: '正在加载控制台日志…' })
+              : logState.error
+                ? h('div', { className: 'heluo-wb-err' }, logState.error)
+                : h('div', {
+                  className: 'heluo-wb-delivery-log-box',
+                  dangerouslySetInnerHTML: {
+                    __html: logState.html ? deliverySanitizeConsoleHtml(logState.html) : '暂无控制台日志',
+                  },
+                }),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-delivery-actions' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-btn heluo-wb-btn-primary',
+                onClick: () => triggerDeliveryPrompt('troubleshoot'),
+              },
+              '发起部署失败排查',
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-btn',
+                onClick: () => triggerDeliveryPrompt('explain'),
+              },
+              '解释日志',
+            ),
+            activeGroup.portalUrl
+              ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'heluo-wb-btn',
+                  onClick: () => openExternalUrl(activeGroup.portalUrl),
+                },
+                `${dopLabel} ↗`,
+              )
+              : null,
+          ),
+        );
+      }
+
+      // 列表视图
+      const totalPages = Math.max(1, listData.totalPages || 1);
+      const pagerPages = [];
+      if (totalPages <= 5) {
+        for (let i = 1; i <= totalPages; i += 1) pagerPages.push(i);
+      } else {
+        pagerPages.push(1);
+        const start = Math.max(2, pageNum - 1);
+        const end = Math.min(totalPages - 1, pageNum + 1);
+        if (start > 2) pagerPages.push('…');
+        for (let i = start; i <= end; i += 1) pagerPages.push(i);
+        if (end < totalPages - 1) pagerPages.push('…');
+        pagerPages.push(totalPages);
+      }
+
+      return h(
+        'div',
+        { className: 'heluo-wb-delivery-wrap', 'data-testid': 'wb-delivery-list' },
+        subTabsBar,
+        h(
+          'div',
+          { className: 'heluo-wb-delivery-dim-row' },
+          h(DeliveryComboBox, {
+            label: '系统',
+            value: sysId,
+            options: sysOptions,
+            onSelect: (id) => {
+              setSysId(id);
+              setSubId('');
+              setPageNum(1);
+            },
+          }),
+          h(DeliveryComboBox, {
+            label: '子系统',
+            value: subId,
+            options: subOptions,
+            onSelect: (id) => {
+              setSubId(id);
+              setPageNum(1);
+            },
+          }),
+          h(DeliveryComboBox, {
+            label: '环境',
+            value: envName,
+            options: envOptions,
+            onSelect: (val) => {
+              setEnvName(val);
+              setPageNum(1);
+            },
+          }),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'heluo-wb-delivery-query-btn',
+              disabled: listLoading || listRefreshing,
+              onClick: () => void loadList({ silent: listData.items.length > 0 && !listError }),
+            },
+            (listLoading || listRefreshing) ? '查询中…' : '查询',
+          ),
+        ),
+        h(
+          'div',
+          { className: 'heluo-wb-delivery-toolbar' },
+          h(
+            'span',
+            { className: 'heluo-wb-delivery-chips' },
+            ...DELIVERY_STATE_FILTER_OPTIONS.map((opt) =>
+              h(
+                'button',
+                {
+                  key: opt.key,
+                  type: 'button',
+                  className: `heluo-wb-delivery-chip${stateFilter === opt.key ? ' on' : ''}`,
+                  onClick: () => {
+                    setStateFilter(opt.key);
+                    setPageNum(1);
+                  },
+                },
+                opt.label,
+              )),
+          ),
+          h(
+            'span',
+            { className: 'heluo-wb-delivery-chips', style: { marginLeft: 'auto' } },
+            h(
+              'span',
+              { className: 'heluo-wb-delivery-meta-info' },
+              `最近刷新 ${fmtClock(listRefreshedAt)}${listRefreshing ? ' · 刷新中…' : ''}`,
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: `heluo-wb-delivery-chip${listAutoRefresh ? ' on' : ''}`,
+                title: '每 30 秒自动刷新当前页部署任务',
+                onClick: () => setListAutoRefresh((v) => !v),
+              },
+              listAutoRefresh ? '● 自动刷新 30s' : '○ 自动刷新已停',
+            ),
+          ),
+        ),
+        listLoading ? h(LoadingBar, { text: '正在加载部署任务列表…' }) : null,
+        listError
+          ? h(
+            'div',
+            { className: 'heluo-wb-err' },
+            listError,
+            ' ',
+            h('button', { type: 'button', className: 'heluo-wb-btn', onClick: () => void loadList({ silent: false }) }, '重试'),
+          )
+          : null,
+        (!listLoading && !listError && !listData.items.length)
+          ? h('div', { className: 'heluo-wb-empty' }, '当前筛选下没有部署任务')
+          : null,
+        listData.items.length
+          ? h(
+            'div',
+            { className: `heluo-wb-delivery-cards${listRefreshing ? ' heluo-wb-dimmed' : ''}` },
+            ...listData.items.map((item) => {
+              const stKind = deliveryStateKind(item.pipelineState);
+              const stText = deliveryStatusText(item.pipelineState, DELIVERY_PIPELINE_STATE_LABELS);
+              const apText = deliveryStatusText(item.approvalState, DELIVERY_APPROVAL_LABELS);
+              const subFull = [item.subSystemCode, item.subSystemName].filter(Boolean).join(' ');
+              return h(
+                'div',
+                {
+                  key: item.id,
+                  className: 'heluo-wb-delivery-card',
+                  onClick: () => {
+                    setActiveGroup(item);
+                    setDetailData(null);
+                    setDetailTerminalStopped(false);
+                    setDetailForceAuto(false);
+                    setClosedReqs({});
+                    setClosedGroups({});
+                    setSelKey('');
+                  },
+                },
+                h(
+                  'div',
+                  { className: 'heluo-wb-delivery-card-top' },
+                  h(
+                    'span',
+                    { className: 'heluo-wb-delivery-sys' },
+                    item.systemCode ? h('span', { className: 'heluo-wb-delivery-sys-code' }, item.systemCode) : null,
+                    item.systemName || '--',
+                  ),
+                  h(
+                    'span',
+                    { className: 'heluo-wb-delivery-st-wrap' },
+                    h('span', { className: `heluo-wb-delivery-dot ${stKind}` }),
+                    h('span', { className: `heluo-wb-delivery-st-text ${stKind}` }, stText),
+                    h('span', { className: 'heluo-wb-delivery-tag' }, apText),
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'heluo-wb-delivery-sub-row' },
+                  h(DeliveryDeployTypeBadge, { deployType: item.deployType }),
+                  h(
+                    'span',
+                    { className: 'heluo-wb-delivery-sub-txt', title: subFull },
+                    h('span', { className: 'heluo-wb-delivery-sub-code' }, item.subSystemCode || '--'),
+                    item.subSystemName && item.subSystemName !== item.subSystemCode
+                      ? h('span', { className: 'heluo-wb-delivery-sub-nm' }, item.subSystemName)
+                      : null,
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'heluo-wb-delivery-artifact-row' },
+                  item.envGroupName ? h('span', { className: 'heluo-wb-delivery-tag env' }, item.envGroupName) : null,
+                  item.packageUrl && item.artifactName
+                    ? h(
+                      'a',
+                      {
+                        href: sanitizePortalHref(item.packageUrl) || '#',
+                        target: '_blank',
+                        rel: 'noopener noreferrer',
+                        className: 'heluo-wb-delivery-artifact-link',
+                        title: `点击下载制品：${item.artifactName}`,
+                        onClick: (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          openExternalUrl(item.packageUrl);
+                        },
+                      },
+                      item.artifactName,
+                      ' ↓',
+                    )
+                    : (item.artifactName
+                      ? h('span', { className: 'heluo-wb-delivery-artifact-txt', title: item.artifactName }, item.artifactName)
+                      : null),
+                ),
+                h(
+                  'div',
+                  { className: 'heluo-wb-delivery-strip' },
+                  h('i', { className: stKind }),
+                ),
+                h(
+                  'div',
+                  { className: 'heluo-wb-delivery-foot' },
+                  h('span', null, `上线 ${deliveryFormatYmd(item.onlineDate)} · 创建 ${item.createDate || '--'}`),
+                  h('span', null, '详情 ›'),
+                ),
+              );
+            }),
+          )
+          : null,
+        (!listLoading && !listError && listData.totalItems > 0)
+          ? h(
+            'div',
+            { className: 'heluo-wb-delivery-pager' },
+            h('span', { className: 'heluo-wb-delivery-meta-info' }, `共 ${listData.totalItems} 条 · 第 ${pageNum}/${totalPages} 页`),
+            h(
+              'span',
+              { className: 'heluo-wb-delivery-chips' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'heluo-wb-delivery-pg-btn',
+                  disabled: pageNum <= 1,
+                  onClick: () => setPageNum((p) => Math.max(1, p - 1)),
+                },
+                '上一页',
+              ),
+              ...pagerPages.map((p, idx) => (
+                p === '…'
+                  ? h('span', { key: `e-${idx}`, className: 'heluo-wb-delivery-meta-info', style: { padding: '0 2px' } }, '…')
+                  : h(
+                    'button',
+                    {
+                      key: `p-${p}`,
+                      type: 'button',
+                      className: `heluo-wb-delivery-pg-btn${p === pageNum ? ' on' : ''}`,
+                      onClick: () => setPageNum(p),
+                    },
+                    String(p),
+                  )
+              )),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'heluo-wb-delivery-pg-btn',
+                  disabled: pageNum >= totalPages,
+                  onClick: () => setPageNum((p) => Math.min(totalPages, p + 1)),
+                },
+                '下一页',
+              ),
+            ),
+          )
+          : null,
+      );
+    }
 
     // §6.6 Insight Domain (Phase 2 Reserved)
     // 二期「洞察」域视图组件与专属弹窗占位：请仅在此区块编写并在 §6.7 注册 insight。
@@ -13826,6 +15262,14 @@ ${CFG_CSS}`;
           brandLabels: ctx.brandLabels,
         });
       },
+      delivery(ctx) {
+        return h(DeliveryDomain, {
+          refreshToken: ctx.devRefreshToken,
+          onLoadingChange: ctx.setDomainLoading,
+          onDeliverDraft: ctx.handleDeliverDraftDirect,
+          brandLabels: ctx.brandLabels,
+        });
+      },
     };
 
     // §6.8 Conversation Deliverables & ToolView
@@ -14922,7 +16366,7 @@ ${CFG_CSS}`;
       const [domainLoading, setDomainLoading] = useState(false);
 
       useEffect(() => {
-        if (activeDomain !== 'dev') setDomainLoading(false);
+        if (activeDomain !== 'dev' && activeDomain !== 'delivery') setDomainLoading(false);
       }, [activeDomain]);
 
       const summarySeqRef = useRef(0);

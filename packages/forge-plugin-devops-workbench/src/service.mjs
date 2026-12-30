@@ -9,6 +9,7 @@
 import { createCliBridge } from './shared/cli-bridge.mjs';
 import { ERROR_CODES, WorkbenchError } from './shared/errors.mjs';
 import { createSessionRuntime } from './shared/session-runtime.mjs';
+import { createDeliveryDomain } from './domains/delivery/service.mjs';
 import { createDevDomain } from './domains/dev/service.mjs';
 import { createOverviewDomain } from './domains/overview/service.mjs';
 import { createRequirementDomain } from './domains/requirement/service.mjs';
@@ -36,6 +37,7 @@ export function createWorkbenchService(options = {}) {
   const overview = createOverviewDomain({ runtime, logger: options.logger });
   const requirement = createRequirementDomain({ runtime, cliBridge, logger: options.logger });
   const dev = createDevDomain({ runtime, logger: options.logger });
+  const delivery = createDeliveryDomain({ runtime, logger: options.logger });
   const domainServices = Object.freeze({ requirement });
 
   function buildPrompt(input = {}) {
@@ -76,6 +78,11 @@ export function createWorkbenchService(options = {}) {
     getDevStories: dev.getDevStories,
     getDevStoryChanges: dev.getDevStoryChanges,
     getDevChangeDetail: dev.getDevChangeDetail,
+    getDeliveryOptions: delivery.getDeliveryOptions,
+    getDeliverySubSystems: delivery.getDeliverySubSystems,
+    getDeliveryGroups: delivery.getDeliveryGroups,
+    getDeliveryGroupDetail: delivery.getDeliveryGroupDetail,
+    getDeliveryJobLog: delivery.getDeliveryJobLog,
     getRequirements: requirement.getRequirements,
     searchRmpDocs: requirement.searchRmpDocs,
     listMyReqDocs: requirement.listMyReqDocs,

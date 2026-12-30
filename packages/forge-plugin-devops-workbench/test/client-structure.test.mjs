@@ -19,7 +19,7 @@ const REQUIRED_ANCHORS = Object.freeze([
   '// §6.2 Project Domain (Phase 2 Reserved)',
   '// §6.3 Dev Domain',
   '// §6.4 Testing Domain (Phase 2 Reserved)',
-  '// §6.5 Delivery (CICD) Domain (Phase 2 Reserved)',
+  '// §6.5 Delivery (CICD) Domain',
   '// §6.6 Insight Domain (Phase 2 Reserved)',
   '// §6.7 Domain View Registry',
   '// §6.8 Conversation Deliverables & ToolView',
@@ -2217,7 +2217,7 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
     },
   });
 
-  assert.deepEqual([...plugin.IMPLEMENTED_DOMAINS], ['requirement', 'dev']);
+  assert.deepEqual([...plugin.IMPLEMENTED_DOMAINS], ['requirement', 'dev', 'delivery']);
   assert.deepEqual([...plugin.EXPOSED_DOMAINS], ['requirement', 'dev', 'delivery', 'insight']);
 
   const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
@@ -2256,9 +2256,9 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
   assert.equal(findNodeByTestId(tree, 'wb-connection-settings'), null, '正常就绪态保持连接配置静默，不展开表单');
   assert.ok(findNodeByTestId(tree, 'wb-req-clarify-btn'), '默认激活需求域内容');
 
-  // 点击切换 交付 / 洞察 页签应渲染对应二期占位卡片且不触发新的上游查询
+  // 点击切换 洞察 页签应渲染对应二期占位卡片且不触发新的上游查询
   const fetchesBeforeSwitch = fetchUrls.length;
-  for (const [key, label] of [['delivery', '交付'], ['insight', '洞察']]) {
+  for (const [key, label] of [['insight', '洞察']]) {
     const tabBtn = findNodeByTestId(tree, `wb-domain-tab-${key}`);
     assert.ok(tabBtn, `缺少域页签 wb-domain-tab-${key}`);
     tabBtn.props.onClick();
@@ -2271,6 +2271,12 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
     assert.ok(placeholderText.includes('二期待澄清'));
   }
   assert.equal(fetchUrls.length, fetchesBeforeSwitch, '切换未实现域页签不得发起上游请求');
+
+  // 切换到已实现的交付域页签，应渲染 wb-delivery-list 而非占位卡片
+  findNodeByTestId(tree, 'wb-domain-tab-delivery').props.onClick();
+  tree = rerender();
+  assert.ok(findNodeByTestId(tree, 'wb-delivery-list'), '切换到 delivery 域应渲染真实交付域组件');
+  assert.equal(findNodeByTestId(tree, 'wb-phase2-placeholder'), null, 'delivery 域不应再渲染占位卡片');
 
   // 切换到已实现的研发域页签，应渲染 wb-dev-domain 而非占位卡片
   findNodeByTestId(tree, 'wb-domain-tab-dev').props.onClick();

@@ -1427,10 +1427,11 @@ window.__ModuleLoader__.load({
 .heluo-wb-delivery-chip.on{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue);font-weight:600}
 .heluo-wb-delivery-chip:disabled{opacity:.55;cursor:not-allowed}
 .heluo-wb-delivery-meta-info{font-size:10.5px;color:var(--wb-text-light);font-family:var(--wb-mono);white-space:nowrap}
-.heluo-wb-delivery-cards{display:flex;flex-direction:column;gap:8px}
+.heluo-wb-delivery-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:10px;align-items:stretch;min-width:0}
+.heluo-wb-delivery-cards > *{min-width:0;height:100%}
 .heluo-wb-delivery-card{
-  background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--dsw-radius-lg,10px);
-  padding:10px 11px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .14s,box-shadow .14s;
+  background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:11px;
+  padding:9px 11px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:all .15s ease;
 }
 .heluo-wb-delivery-card:hover{border-color:var(--wb-blue-border);box-shadow:0 2px 10px color-mix(in srgb,var(--wb-blue) 10%,transparent)}
 .heluo-wb-delivery-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
@@ -1474,17 +1475,22 @@ window.__ModuleLoader__.load({
 .heluo-wb-delivery-tag.env{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue);font-family:var(--wb-mono);font-weight:600}
 .heluo-wb-delivery-sub-row{display:flex;align-items:center;gap:6px;min-width:0}
 .heluo-wb-delivery-type{
-  display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:600;flex-shrink:0;line-height:1.4;
+  display:inline-flex;align-items:center;gap:3px;padding:1.5px 6px;border-radius:5px;font-size:10.5px;font-weight:600;flex-shrink:0;line-height:1.2;white-space:nowrap;
   background:var(--wb-sub-bg);border:1px solid var(--wb-border);color:var(--wb-text-sub);
 }
+.heluo-wb-delivery-type svg{flex-shrink:0}
 .heluo-wb-delivery-type.t0{background:var(--wb-purple-soft);border-color:var(--wb-purple-border);color:var(--wb-purple)}
 .heluo-wb-delivery-type.t1{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue)}
 .heluo-wb-delivery-type.t2{background:var(--wb-amber-soft);border-color:var(--wb-amber-border);color:var(--wb-amber)}
-.heluo-wb-delivery-type.t3{background:var(--wb-blue-soft);border-color:var(--wb-blue-border);color:var(--wb-blue)}
+.heluo-wb-delivery-type.t3{
+  background:color-mix(in srgb,color-mix(in srgb,var(--wb-blue) 52%,var(--wb-green)) 11%,transparent);
+  border-color:color-mix(in srgb,color-mix(in srgb,var(--wb-blue) 52%,var(--wb-green)) 30%,transparent);
+  color:color-mix(in srgb,var(--wb-blue) 52%,var(--wb-green));
+}
 .heluo-wb-delivery-type.t6{background:var(--wb-green-soft);border-color:var(--wb-green-border);color:var(--wb-green)}
-.heluo-wb-delivery-sub-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
-.heluo-wb-delivery-sub-code{font-family:var(--wb-mono);font-weight:600;color:var(--wb-text)}
-.heluo-wb-delivery-sub-nm{color:var(--wb-text-muted);margin-left:5px}
+.heluo-wb-delivery-sub-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heluo-wb-delivery-sub-code{font-family:var(--wb-mono);font-size:12px;font-weight:600;color:var(--wb-text)}
+.heluo-wb-delivery-sub-nm{font-size:11.5px;color:var(--wb-text-muted);margin-left:6px}
 .heluo-wb-delivery-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--wb-text-light)}
 .heluo-wb-delivery-pager{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
@@ -1505,9 +1511,9 @@ window.__ModuleLoader__.load({
 }
 .heluo-wb-delivery-back:hover{border-color:var(--wb-blue-border);color:var(--wb-blue)}
 .heluo-wb-delivery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.heluo-wb-delivery-kv{background:var(--wb-surface);border:1px solid var(--wb-border-soft);border-radius:var(--dsw-radius-md,8px);padding:6px 8px;min-width:0}
-.heluo-wb-delivery-kv-k{font-size:10.5px;color:var(--wb-text-light)}
-.heluo-wb-delivery-kv-v{font-size:11.5px;font-weight:600;color:var(--wb-text);font-family:var(--wb-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.heluo-wb-delivery-kv{background:var(--wb-sub-bg);border:1px solid var(--wb-border-soft);border-radius:8px;padding:6px 8px;min-width:0}
+.heluo-wb-delivery-kv-k{font-size:10.5px;color:var(--wb-text-muted)}
+.heluo-wb-delivery-kv-v{font-size:12px;font-weight:600;color:var(--wb-text);font-family:var(--wb-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .heluo-wb-delivery-req{background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--dsw-radius-md,8px);overflow:hidden}
 .heluo-wb-delivery-req-hd{
   padding:7px 10px;background:var(--wb-sub-bg);border-bottom:1px solid var(--wb-border-soft);
@@ -1558,9 +1564,45 @@ window.__ModuleLoader__.load({
 .heluo-wb-delivery-nd-line.failed{background:var(--wb-red)}
 .heluo-wb-delivery-nd-line.running{background:var(--wb-blue)}
 .heluo-wb-delivery-log-box{
-  background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:var(--dsw-radius-md,8px);
-  padding:8px 10px;max-height:260px;overflow:auto;font-family:var(--wb-mono);font-size:11px;line-height:1.5;
+  background:var(--wb-surface);border:1px solid var(--wb-border);border-radius:8px;
+  padding:8px 10px;max-height:260px;overflow:auto;font-family:var(--wb-mono);font-size:11px;line-height:1.55;
   color:var(--wb-text);white-space:pre-wrap;word-break:break-word;
+}
+.heluo-wb-delivery-fs-btn{
+  height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--wb-border);background:var(--wb-surface);
+  color:var(--wb-text-muted);font-family:inherit;font-size:10.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .14s;
+}
+.heluo-wb-delivery-fs-btn:hover{border-color:var(--wb-blue-border);color:var(--wb-blue);background:var(--wb-blue-soft)}
+.heluo-wb-delivery-fs{
+  position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
+  background:var(--wb-surface);color:var(--wb-text);
+}
+.heluo-wb-delivery-fs-head{
+  padding:12px 16px;border-bottom:1px solid var(--wb-border);background:var(--wb-sub-bg);
+  display:flex;flex-direction:column;gap:8px;flex-shrink:0;
+}
+.heluo-wb-delivery-fs-row{display:flex;align-items:center;gap:10px;min-width:0}
+.heluo-wb-delivery-fs-title{font-size:14px;font-weight:700;color:var(--wb-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heluo-wb-delivery-fs-close{
+  margin-left:auto;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--wb-border);
+  background:var(--wb-surface);color:var(--wb-text);font-family:inherit;font-size:11.5px;cursor:pointer;flex-shrink:0;
+}
+.heluo-wb-delivery-fs-close:hover{border-color:var(--wb-blue-border);color:var(--wb-blue);background:var(--wb-blue-soft)}
+.heluo-wb-delivery-fs-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.heluo-wb-delivery-fs-chip{
+  padding:2px 8px;border-radius:99px;border:1px solid var(--wb-border);background:var(--wb-surface);
+  font-size:11px;color:var(--wb-text-sub);font-family:var(--wb-mono);
+}
+.heluo-wb-delivery-fs-main{flex:1;display:flex;min-height:0;overflow:hidden}
+.heluo-wb-delivery-fs-side{
+  width:180px;flex-shrink:0;border-right:1px solid var(--wb-border);background:var(--wb-sub-bg);
+  padding:12px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;
+}
+.heluo-wb-delivery-fs-side-title{font-size:11px;font-weight:600;color:var(--wb-text-muted);margin-bottom:4px}
+.heluo-wb-delivery-fs-step{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:7px;font-size:11.5px;color:var(--wb-text)}
+.heluo-wb-delivery-fs-body{
+  flex:1;overflow:auto;padding:14px 18px 24px;background:var(--wb-surface);
+  font-family:var(--wb-mono);font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word;
 }
 .heluo-wb-delivery-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media (max-width:340px){.heluo-wb-kpi-4{grid-template-columns:repeat(2,minmax(0,1fr))}.heluo-wb-rail-5{grid-template-columns:repeat(3,minmax(0,1fr))}.heluo-wb-dg-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.heluo-wb-ss-row,.heluo-wb-ss-assist-row{grid-template-columns:minmax(0,1fr)}}
@@ -10611,11 +10653,11 @@ ${CFG_CSS}`;
       2: '部署失败',
     });
     const DELIVERY_DEPLOY_TYPES = Object.freeze({
-      0: { label: '容器', cls: 't0' },
-      1: { label: '虚拟机', cls: 't1' },
-      2: { label: '数据库（Oracle/MySQL）', cls: 't2' },
-      3: { label: 'OceanBase', cls: 't3' },
-      6: { label: '数栈', cls: 't6' },
+      0: { label: '容器', cls: 't0', icon: 'container' },
+      1: { label: '虚拟机', cls: 't1', icon: 'vm' },
+      2: { label: '数据库（Oracle/MySQL）', cls: 't2', icon: 'db' },
+      3: { label: 'OceanBase', cls: 't3', icon: 'db' },
+      6: { label: '数栈', cls: 't6', icon: 'stack' },
     });
     const DELIVERY_SUBTABS = Object.freeze([
       { key: 'ci', label: 'CI 持续集成' },
@@ -10763,11 +10805,132 @@ ${CFG_CSS}`;
       return gk === 'success' || gk === 'failed';
     }
 
+    function DeliveryDeployTypeIcon({ icon }) {
+      const svgProps = {
+        width: 11,
+        height: 11,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2.1,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': 'true',
+      };
+      if (icon === 'container') {
+        return h(
+          'svg',
+          svgProps,
+          h('path', { d: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z' }),
+          h('path', { d: 'M12 12l8-4.5M12 12v9M12 12L4 7.5' }),
+        );
+      }
+      if (icon === 'vm') {
+        return h(
+          'svg',
+          svgProps,
+          h('rect', { x: 3, y: 4, width: 18, height: 7, rx: 1.8 }),
+          h('rect', { x: 3, y: 13, width: 18, height: 7, rx: 1.8 }),
+          h('circle', { cx: 7, cy: 7.5, r: 0.8, fill: 'currentColor' }),
+          h('circle', { cx: 7, cy: 16.5, r: 0.8, fill: 'currentColor' }),
+          h('line', { x1: 11, y1: 7.5, x2: 17, y2: 7.5 }),
+          h('line', { x1: 11, y1: 16.5, x2: 17, y2: 16.5 }),
+        );
+      }
+      if (icon === 'db') {
+        return h(
+          'svg',
+          svgProps,
+          h('ellipse', { cx: 12, cy: 5.5, rx: 7.5, ry: 3 }),
+          h('path', { d: 'M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5' }),
+          h('path', { d: 'M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12' }),
+        );
+      }
+      return h(
+        'svg',
+        svgProps,
+        h('polygon', { points: '12 3 21 7.5 12 12 3 7.5 12 3' }),
+        h('polyline', { points: '3 12 12 16.5 21 12' }),
+        h('polyline', { points: '3 16.5 12 21 21 16.5' }),
+      );
+    }
+
     function DeliveryDeployTypeBadge({ deployType }) {
       const key = String(deployType ?? '').trim();
       const meta = DELIVERY_DEPLOY_TYPES[key];
       if (!meta) return null;
-      return h('span', { className: `heluo-wb-delivery-type ${meta.cls}` }, meta.label);
+      return h(
+        'span',
+        { className: `heluo-wb-delivery-type ${meta.cls}`, title: meta.label },
+        h(DeliveryDeployTypeIcon, { icon: meta.icon }),
+        h('span', null, meta.label),
+      );
+    }
+
+    function DeliveryFullscreenLogModal({ title, statusText, statusKind, chips, steps, html, onClose }) {
+      const dialogRef = useRef(null);
+      useDialogA11y({ open: true, onClose, busy: false, containerRef: dialogRef });
+      return h(
+        'div',
+        {
+          ref: dialogRef,
+          className: 'heluo-wb-delivery-fs',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': `${title || '流水线'} 全屏控制台日志`,
+          'data-testid': 'wb-delivery-fs-log',
+          tabIndex: -1,
+        },
+        h(
+          'div',
+          { className: 'heluo-wb-delivery-fs-head' },
+          h(
+            'div',
+            { className: 'heluo-wb-delivery-fs-row' },
+            h('span', { className: 'heluo-wb-delivery-fs-title' }, title || '流水线控制台日志'),
+            statusText ? h('span', { className: `heluo-wb-delivery-st-text ${statusKind || 'skipped'}` }, statusText) : null,
+            h(
+              'button',
+              { type: 'button', className: 'heluo-wb-delivery-fs-close', onClick: onClose },
+              '✕ 关闭（Esc）',
+            ),
+          ),
+          Array.isArray(chips) && chips.length
+            ? h(
+              'div',
+              { className: 'heluo-wb-delivery-fs-chips' },
+              ...chips.map((c, idx) => h('span', { key: idx, className: 'heluo-wb-delivery-fs-chip' }, `${c.k} · ${c.v}`)),
+            )
+            : null,
+        ),
+        h(
+          'div',
+          { className: 'heluo-wb-delivery-fs-main' },
+          Array.isArray(steps) && steps.length
+            ? h(
+              'aside',
+              { className: 'heluo-wb-delivery-fs-side' },
+              h('div', { className: 'heluo-wb-delivery-fs-side-title' }, '部署步骤'),
+              ...steps.map((n, idx) => {
+                const kind = deliveryNodeKind(n);
+                const ico = kind === 'success' ? '✓' : kind === 'failed' ? '✕' : kind === 'running' ? '…' : '–';
+                return h(
+                  'div',
+                  { key: n.id || idx, className: 'heluo-wb-delivery-fs-step' },
+                  h('span', { className: `heluo-wb-delivery-nd-dot ${kind}` }, ico),
+                  h('span', { style: { minWidth: 0, wordBreak: 'break-word' } }, n.name),
+                );
+              }),
+            )
+            : null,
+          h('div', {
+            className: 'heluo-wb-delivery-fs-body',
+            dangerouslySetInnerHTML: {
+              __html: html ? deliverySanitizeConsoleHtml(html) : '暂无控制台日志',
+            },
+          }),
+        ),
+      );
     }
 
     function DeliveryContainerHead({ params, statusText, statusKind }) {
@@ -10986,6 +11149,7 @@ ${CFG_CSS}`;
       const [closedGroups, setClosedGroups] = useState({});
       const [selKey, setSelKey] = useState('');
       const [logState, setLogState] = useState({ loading: false, error: '', html: '', lineId: '', num: '' });
+      const [fsLogOpen, setFsLogOpen] = useState(false);
 
       useEffect(() => {
         if (typeof onLoadingChange === 'function') {
@@ -11534,7 +11698,21 @@ ${CFG_CSS}`;
               'div',
               { className: 'heluo-wb-delivery-toolbar' },
               h('span', { style: { fontSize: '11.5px', fontWeight: 600 } }, '流水线控制台日志'),
-              h('span', { className: 'heluo-wb-delivery-meta-info' }, logState.num ? `#${logState.num}` : '--'),
+              h(
+                'span',
+                { className: 'heluo-wb-delivery-chips' },
+                h('span', { className: 'heluo-wb-delivery-meta-info' }, logState.num ? `#${logState.num}` : '--'),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'heluo-wb-delivery-fs-btn',
+                    title: '全屏查看控制台日志',
+                    onClick: () => setFsLogOpen(true),
+                  },
+                  '⛶ 全屏查看',
+                ),
+              ),
             ),
             logState.loading
               ? h(LoadingBar, { text: '正在加载控制台日志…' })
@@ -11580,6 +11758,21 @@ ${CFG_CSS}`;
               )
               : null,
           ),
+          fsLogOpen
+            ? h(DeliveryFullscreenLogModal, {
+              title: `${[activeGroup.systemCode, activeGroup.systemName].filter(Boolean).join(' ')} · ${activeGroup.subSystemCode || ''}`,
+              statusText: stText,
+              statusKind: stKind,
+              chips: [
+                activeGroup.envGroupName ? { k: '环境', v: activeGroup.envGroupName } : null,
+                logState.lineId ? { k: '流水线', v: logState.lineId } : null,
+                logState.num ? { k: '构建号', v: `#${logState.num}` } : null,
+              ].filter(Boolean),
+              steps: (logState.lineId && logState.num && pNodes[`${logState.lineId}|${logState.num}`]) || [],
+              html: logState.html,
+              onClose: () => setFsLogOpen(false),
+            })
+            : null,
         );
       }
 

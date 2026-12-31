@@ -7,6 +7,7 @@
  *      基线宿主不支持或无当前会话时优雅降级为 shell.overlay 抽屉；
  *   3. 顶栏提供待办[N]▾、基于 myProfile 轻量化全量投影的分队下拉框（展示默认/归属徽标与所属小组）、只读回环端点提示与定制入口；
  *   4. 一期卡片动作只生成工程提示词，二次确认后填入草稿箱或剪贴板，绝不调用 send()/submit()。
+ *      交付（CICD）测试发版弹框「提交」由用户显式点击后调用 DOP 发版写接口，不自动发送对话消息。
  */
 window.__ModuleLoader__.load({
   id: '@heluo/forge-plugin-devops-workbench',
@@ -326,6 +327,9 @@ window.__ModuleLoader__.load({
   font-size:12px;font-weight:500;cursor:pointer;transition:all .14s;white-space:nowrap;
 }
 .heluo-wb-subtab.active{background:var(--wb-surface);color:var(--wb-text);font-weight:600;box-shadow:0 1px 2px color-mix(in srgb,black 8%,transparent)}
+.heluo-wb-cicd-subtabs{background:color-mix(in srgb,var(--wb-text-light) 12%,var(--wb-surface));border-color:var(--wb-border)}
+.heluo-wb-cicd-subtabs .heluo-wb-subtab:not(.active){background:color-mix(in srgb,var(--wb-text-light) 10%,var(--wb-surface));color:var(--wb-text-muted)}
+.heluo-wb-cicd-subtabs .heluo-wb-subtab.active{background:var(--wb-surface);color:var(--wb-text);font-weight:700}
 .heluo-wb-filter-bar{display:flex;flex-direction:column;gap:6px}
 .heluo-wb-search-row{display:flex;gap:6px;align-items:center}
 .heluo-wb-item{
@@ -549,6 +553,234 @@ window.__ModuleLoader__.load({
 .heluo-wb-help-tip-wrap:hover .heluo-wb-help-bubble,
 .heluo-wb-help-tip-wrap:focus-within .heluo-wb-help-bubble,
 .heluo-wb-help-tip-wrap.open .heluo-wb-help-bubble{opacity:1;visibility:visible}
+
+.heluo-wb-cicd-sub{display:flex;flex-direction:column;gap:8px}
+.heluo-wb-cicd-query{display:flex;flex-direction:column;gap:6px;padding:1px 0}
+.heluo-wb-cicd-qline{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;width:100%}
+.heluo-wb-cicd-pill{
+  display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 8px;min-width:0;max-width:100%;
+  border:1px solid var(--wb-border);border-radius:var(--dsw-radius-sm,7px);background:var(--wb-surface);
+}
+.heluo-wb-cicd-pill.on{border-color:var(--wb-blue-border);background:var(--wb-blue-soft)}
+.heluo-wb-cicd-pill-label{font-size:11px;color:var(--wb-text-light);white-space:nowrap}
+.heluo-wb-cicd-pill.on .heluo-wb-cicd-pill-label{color:var(--wb-blue)}
+.heluo-wb-cicd-pill.date-range{flex:1 1 320px;min-width:0}
+.heluo-wb-cicd-select{
+  height:24px;min-width:0;max-width:96px;border:none;background:transparent;color:var(--wb-text);
+  font-size:11.5px;font-weight:600;cursor:pointer;outline:none;
+}
+.heluo-wb-cicd-select:focus-visible{outline:2px solid var(--wb-blue);outline-offset:1px}
+.heluo-wb-cicd-date-input{
+  height:24px;min-width:0;max-width:118px;border:none;background:transparent;color:var(--wb-text);
+  font-family:var(--wb-mono);font-size:11.5px;outline:none;
+}
+.heluo-wb-cicd-pill.date-range .heluo-wb-cicd-date-input{flex:0 0 118px;min-width:118px;width:118px;max-width:118px}
+.heluo-wb-cicd-date-sep{font-size:11px;color:var(--wb-text-light)}
+.heluo-wb-cicd-more{
+  width:100%;height:28px;border:1px dashed var(--wb-border);border-radius:var(--dsw-radius-md,8px);
+  background:var(--wb-surface);color:var(--wb-text-sub);font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.heluo-wb-cicd-more:hover{background:var(--wb-hover-fill);color:var(--wb-text)}
+.heluo-wb-cicd-card-draft{height:22px;padding:0 8px;font-size:10.5px;flex-shrink:0}
+.heluo-wb-cicd-reset{
+  height:28px;padding:0 10px;margin-left:auto;flex-shrink:0;border:1px solid var(--wb-border);
+  border-radius:var(--dsw-radius-sm,7px);background:var(--wb-surface);color:var(--wb-text-sub);
+  font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.heluo-wb-cicd-reset:hover{background:var(--wb-hover-fill);color:var(--wb-text)}
+.heluo-wb-cicd-filters{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.heluo-wb-myfollow{display:inline-flex;align-items:center;gap:2px;margin-left:auto}
+.heluo-wb-myfollow-check{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 6px;border-radius:var(--dsw-radius-sm,7px);color:var(--wb-text-muted);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.heluo-wb-myfollow-check.on{background:var(--wb-blue-soft);color:var(--wb-blue)}
+.heluo-wb-myfollow-check input{margin:0;cursor:pointer}
+.heluo-wb-myfollow-edit{height:25px;padding:0 7px;border:1px solid var(--wb-blue-border);border-radius:var(--dsw-radius-sm,7px);background:var(--wb-blue-soft);color:var(--wb-blue);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+.heluo-wb-myfollow-edit:hover{background:color-mix(in srgb,var(--wb-blue) 14%,var(--wb-surface));color:var(--wb-blue)}
+.heluo-wb-myfollow-modal{width:min(540px,94vw);max-height:82vh;overflow:auto}
+.heluo-wb-myfollow-row{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 26px;align-items:center;gap:7px;margin-bottom:8px}
+.heluo-wb-myfollow-row input[type="checkbox"]{margin:0;justify-self:center;cursor:pointer}
+.heluo-wb-myfollow-row select.placeholder{color:var(--wb-text-muted)}
+.heluo-wb-myfollow-row select:disabled{background:var(--wb-sub-bg);color:var(--wb-text-muted);cursor:not-allowed}
+.heluo-wb-myfollow-del{border:0;background:transparent;color:var(--wb-text-muted);font-size:12px;cursor:pointer}
+.heluo-wb-myfollow-del:hover{color:var(--wb-amber)}
+.heluo-wb-myfollow-add{width:100%;height:30px;border:1px dashed var(--wb-border);border-radius:var(--dsw-radius-md,8px);background:var(--wb-surface);color:var(--wb-text-sub);font-size:11.5px;font-weight:600;cursor:pointer}
+.heluo-wb-myfollow-add:hover{background:var(--wb-hover-fill);color:var(--wb-text)}
+.heluo-wb-cicd-chip{
+  display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 8px;border:none;
+  border-radius:var(--dsw-radius-sm,7px);background:transparent;color:var(--wb-text-muted);
+  font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.heluo-wb-cicd-chip:hover{background:var(--wb-blue-soft);color:var(--wb-text)}
+.heluo-wb-cicd-chip.on{background:var(--wb-blue-soft);color:var(--wb-blue)}
+.heluo-wb-cicd-chip-push{margin-left:auto}
+.heluo-wb-cicd-chip-n{
+  font-family:var(--wb-mono);font-size:10px;font-weight:700;padding:0 4px;border-radius:99px;
+  background:var(--wb-sub-bg);color:var(--wb-text-sub);
+}
+.heluo-wb-cicd-chip.on .heluo-wb-cicd-chip-n{background:var(--wb-surface);color:var(--wb-blue)}
+/* 列表卡片自适应网格：单卡最佳外宽 390px，多列最小外宽 380px、间距 10px；
+   容器可用宽达到 380n + 10(n-1) 时自动排 n 列，避免单卡被拉长铺满宽屏 */
+.heluo-wb-cicd-cards{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));
+  gap:10px;align-items:stretch;min-width:0;
+}
+.heluo-wb-cicd-cards > *{min-width:0;height:100%}
+.heluo-wb-cicd-card{
+  display:flex;flex-direction:column;gap:5px;padding:10px 11px;cursor:pointer;min-width:0;
+  border:1px solid var(--wb-border);border-radius:var(--dsw-radius-lg,10px);background:var(--wb-surface);
+  transition:border-color .14s,box-shadow .14s;
+}
+.heluo-wb-cicd-card:hover{border-color:var(--wb-blue-border);box-shadow:0 2px 8px color-mix(in srgb,var(--wb-blue) 10%,transparent)}
+.heluo-wb-cicd-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.heluo-wb-cicd-row-between{justify-content:space-between}
+.heluo-wb-cicd-title{
+  min-width:0;font-size:12.5px;font-weight:700;color:var(--wb-text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.heluo-wb-cicd-mono{font-family:var(--wb-mono);font-weight:700;color:var(--wb-text);word-break:break-all}
+.heluo-wb-cicd-muted{font-size:11px;line-height:1.45;color:var(--wb-text-light)}
+.heluo-wb-cicd-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;line-height:1.45;color:var(--wb-text-light);min-width:0}
+.heluo-wb-cicd-pill{
+  display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:var(--dsw-radius-xs,5px);
+  background:var(--wb-blue-soft);border:1px solid var(--wb-blue-border);color:var(--wb-text-sub);
+  font-family:var(--wb-mono);font-size:10px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;
+}
+.heluo-wb-cicd-pill.heluo-wb-cicd-branch{color:var(--wb-blue)}
+.heluo-wb-cicd-commit{font-family:var(--wb-mono);font-size:10px;color:var(--wb-text-light);white-space:nowrap}
+.heluo-wb-cicd-label{font-size:11px;color:var(--wb-text-light)}
+.heluo-wb-cicd-dot{
+  display:inline-block;flex-shrink:0;width:7px;height:7px;border-radius:99px;background:var(--wb-idle);
+}
+.heluo-wb-cicd-dot.success{background:var(--wb-green)}
+.heluo-wb-cicd-dot.failed{background:var(--wb-red)}
+.heluo-wb-cicd-dot.running{background:var(--wb-blue)}
+.heluo-wb-cicd-dot.canceled{background:var(--wb-idle)}
+.heluo-wb-cicd-status{font-size:11.5px;font-weight:600;color:var(--wb-text-muted)}
+.heluo-wb-cicd-status.success{color:var(--wb-green)}
+.heluo-wb-cicd-status.failed{color:var(--wb-red)}
+.heluo-wb-cicd-status.running{color:var(--wb-blue)}
+.heluo-wb-cicd-status.canceled{color:var(--wb-text-muted)}
+.heluo-wb-cicd-dur{font-family:var(--wb-mono);font-size:11px;color:var(--wb-text-muted)}
+.heluo-wb-cicd-empty{
+  padding:14px 10px;text-align:center;font-size:12px;color:var(--wb-text-muted);
+  border:1px dashed var(--wb-border);border-radius:var(--dsw-radius-lg,10px);background:var(--wb-sub-bg);
+}
+.heluo-wb-cicd-note{
+  padding:8px 10px;font-size:11px;line-height:1.5;color:var(--wb-text-muted);
+  border:1px solid var(--wb-border-soft);border-radius:var(--dsw-radius-md,8px);background:var(--wb-sub-bg);
+}
+/* 新发版草稿：主流 Agent 结构化表单对话框 */
+.heluo-wb-draft-modal{width:min(620px,100%)}
+.heluo-wb-draft-head{display:flex;align-items:flex-start;gap:10px}
+.heluo-wb-draft-head-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+.heluo-wb-draft-skill{
+  display:inline-flex;align-items:center;gap:5px;align-self:flex-start;
+  padding:2px 8px;border-radius:99px;background:var(--wb-blue-soft);border:1px solid var(--wb-blue-border);
+  color:var(--wb-blue);font-size:11px;font-weight:700;
+}
+.heluo-wb-draft-title{font-size:15px;font-weight:700;color:var(--wb-text)}
+.heluo-wb-draft-sub{font-size:11.5px;color:var(--wb-text-muted);line-height:1.5}
+.heluo-wb-draft-source{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;
+  border:1px solid var(--wb-blue-border);border-radius:var(--dsw-radius-md,8px);
+  background:var(--wb-blue-soft);font-size:11.5px;color:var(--wb-text-sub);
+}
+.heluo-wb-draft-source strong{color:var(--wb-blue);font-family:var(--wb-mono)}
+.heluo-wb-draft-safe{margin-left:auto;font-size:10.5px;color:var(--wb-text-muted)}
+.heluo-wb-draft-group{
+  display:flex;flex-direction:column;gap:8px;padding:10px 12px;
+  border:1px solid var(--wb-border-soft);border-radius:var(--dsw-radius-md,10px);background:var(--wb-sub-bg);
+}
+.heluo-wb-draft-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.heluo-wb-draft-group-title{font-size:12.5px;font-weight:700;color:var(--wb-text);display:flex;align-items:center;gap:6px}
+.heluo-wb-draft-group-idx{
+  width:18px;height:18px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--wb-blue-soft);color:var(--wb-blue);font-size:10.5px;font-weight:800;
+}
+.heluo-wb-draft-group-cap{font-size:10.5px;color:var(--wb-text-light)}
+.heluo-wb-draft-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.heluo-wb-draft-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.heluo-wb-draft-field.full{grid-column:1/-1}
+.heluo-wb-draft-label{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--wb-text-sub)}
+.heluo-wb-draft-old{font-size:10.5px;color:var(--wb-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heluo-wb-draft-old b{font-weight:600;color:var(--wb-text-sub)}
+.heluo-wb-draft-readonly{
+  padding:6px 9px;border:1px dashed var(--wb-border);border-radius:var(--dsw-radius-md,8px);
+  background:var(--wb-surface);font-size:12px;color:var(--wb-text);word-break:break-word;
+}
+.heluo-wb-draft-change{
+  display:inline-block;padding:0 5px;border-radius:99px;background:var(--wb-blue-soft);
+  color:var(--wb-blue);font-size:10px;font-weight:700;
+}
+.heluo-wb-draft-readonly-tag{
+  display:inline-block;padding:0 5px;border-radius:99px;background:var(--wb-sub-bg);
+  border:1px solid var(--wb-border);color:var(--wb-text-muted);font-size:10px;font-weight:600;
+}
+.heluo-wb-input:disabled{
+  background:var(--wb-sub-bg);color:var(--wb-text-muted);border-color:var(--wb-border-soft);
+  cursor:not-allowed;opacity:1;
+}
+/* 参考值字段：仅灰色文字，不渲染输入框或外框 */
+.heluo-wb-draft-readonly-val{
+  min-height:30px;display:flex;align-items:center;
+  color:var(--wb-text-muted);font-size:12px;line-height:1.45;word-break:break-word;
+}
+.heluo-wb-draft-detail-toggle{
+  align-self:flex-start;border:0;background:transparent;padding:0;cursor:pointer;
+  color:var(--wb-blue);font-size:11.5px;font-weight:600;
+}
+.heluo-wb-draft-detail-toggle:hover{text-decoration:underline}
+.heluo-wb-draft-raw{
+  display:flex;flex-direction:column;gap:8px;padding:10px 12px;
+  border:1px dashed var(--wb-border);border-radius:var(--dsw-radius-md,8px);background:var(--wb-surface);
+}
+.heluo-wb-draft-raw-title{font-size:11px;font-weight:700;color:var(--wb-text-sub)}
+.heluo-wb-draft-raw-line{font-size:11px;color:var(--wb-text-muted);line-height:1.55;word-break:break-word}
+.heluo-wb-draft-raw-line code{font-family:var(--wb-mono);color:var(--wb-text-sub)}
+.heluo-wb-draft-foot-note{margin-right:auto;font-size:11px;color:var(--wb-text-muted);text-align:left}
+.heluo-wb-cicd-detail-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.heluo-wb-cicd-back{
+  flex-shrink:0;height:24px;padding:0 8px;border:1px solid var(--wb-border);border-radius:var(--dsw-radius-sm,6px);
+  background:var(--wb-surface);color:var(--wb-text-sub);font-size:11px;font-weight:600;cursor:pointer;
+}
+.heluo-wb-cicd-back:hover{background:var(--wb-hover-fill);color:var(--wb-text)}
+.heluo-wb-cicd-detail-title{font-family:var(--wb-mono);font-size:12.5px;font-weight:800;color:var(--wb-text)}
+.heluo-wb-cicd-detail-platform{margin-left:auto;font-size:10px;color:var(--wb-text-light);white-space:nowrap}
+.heluo-wb-cicd-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+.heluo-wb-cicd-field{display:flex;flex-direction:column;gap:2px;min-width:0}
+.heluo-wb-cicd-field-k{font-size:10.5px;color:var(--wb-text-light)}
+.heluo-wb-cicd-field-v{font-size:12px;font-weight:600;color:var(--wb-text);word-break:break-word}
+.heluo-wb-cicd-section-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.heluo-wb-cicd-section-title{font-size:12px;font-weight:700;color:var(--wb-text)}
+.heluo-wb-cicd-section-count{font-family:var(--wb-mono);font-size:10.5px;color:var(--wb-text-light)}
+.heluo-wb-cicd-block{
+  display:flex;flex-direction:column;gap:6px;padding:9px 10px;
+  border:1px solid var(--wb-border);border-radius:var(--dsw-radius-lg,10px);background:var(--wb-surface);
+}
+.heluo-wb-cicd-kv-grid{display:flex;flex-direction:column;gap:4px}
+.heluo-wb-cicd-kv{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px;align-items:center}
+.heluo-wb-cicd-k{font-family:var(--wb-mono);font-size:11px;color:var(--wb-text-sub);word-break:break-all}
+.heluo-wb-cicd-v{font-family:var(--wb-mono);font-size:11.5px;color:var(--wb-text);word-break:break-all}
+.heluo-wb-cicd-v.is-empty{color:var(--wb-text-light)}
+.heluo-wb-cicd-fallback{
+  padding:6px 8px;border:1px solid var(--wb-amber-border);border-radius:var(--dsw-radius-md,8px);
+  background:var(--wb-amber-soft);color:var(--wb-amber);font-size:11px;line-height:1.45;word-break:break-word;
+}
+.heluo-wb-cicd-change{
+  display:flex;align-items:baseline;gap:7px;padding:4px 0;border-top:1px solid var(--wb-border-soft);
+  font-size:11.5px;color:var(--wb-text);
+}
+.heluo-wb-cicd-change-code{flex-shrink:0;font-family:var(--wb-mono);font-size:11px;color:var(--wb-blue)}
+.heluo-wb-cicd-change-story{flex-shrink:0;font-family:var(--wb-mono);font-size:10px;color:var(--wb-text-light)}
+.heluo-wb-cicd-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.heluo-wb-cicd-stage-row{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--wb-border-soft)}
+.heluo-wb-cicd-stage-ico{
+  display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;width:18px;height:18px;border-radius:99px;
+  background:var(--wb-sub-bg);color:var(--wb-text-muted);font-size:10px;font-weight:700;
+}
+.heluo-wb-cicd-stage-ico.success{background:var(--wb-green-soft);color:var(--wb-green)}
+.heluo-wb-cicd-stage-ico.failed{background:var(--wb-red-soft);color:var(--wb-red)}
+.heluo-wb-cicd-stage-ico.skipped{background:var(--wb-sub-bg);color:var(--wb-text-light)}
+.heluo-wb-cicd-stage-name{flex:1;min-width:0;font-size:11.5px;color:var(--wb-text)}
 .heluo-wb-dev-wrap{display:flex;flex-direction:column;gap:8px}
 .heluo-wb-dev-toolbar{display:flex;flex-direction:column;gap:6px}
 .heluo-wb-dev-roles{display:flex;flex-wrap:wrap;gap:4px}
@@ -1736,6 +1968,7 @@ ${CFG_CSS}`;
 
     const DOMAIN_TABS = [
       { key: 'requirement', label: '需求', phase1: true, exposed: true },
+      { key: 'cicd', label: '交付（CICD）', phase1: true, exposed: true },
       { key: 'project', label: '项目', phase1: false, exposed: false },
       { key: 'dev', label: '研发', phase1: true, exposed: true },
       { key: 'test', label: '测试', phase1: false, exposed: false },
@@ -1863,6 +2096,15 @@ ${CFG_CSS}`;
         apiRequest(`/dev/stories/${encodeURIComponent(String(storyId ?? ''))}/changes`, opts),
       getDevChangeDetail: (changeId, query = null, opts = {}) =>
         apiRequest(`/dev/changes/${encodeURIComponent(String(changeId ?? ''))}/detail`, { ...opts, query }),
+      listCicdSystems: (opts = {}) => apiRequest('/cicd/systems', opts),
+      queryTestReleases: (query, opts = {}) => apiRequest('/cicd/test-releases', { ...opts, query }),
+      getTestReleaseDetail: (applyId, opts = {}) =>
+        apiRequest(`/cicd/test-releases/${encodeURIComponent(String(applyId ?? ''))}`, opts),
+      submitTestRelease: (body, opts = {}) =>
+        apiRequest('/cicd/test-releases/submit', { ...opts, method: 'POST', body }),
+      getCiPipelines: (query, opts = {}) => apiRequest('/cicd/ci/pipelines', { ...opts, query }),
+      getCiPipelineRuns: (query, opts = {}) => apiRequest('/cicd/ci/runs', { ...opts, query }),
+      getCdPipelines: (query, opts = {}) => apiRequest('/cicd/cd/pipelines', { ...opts, query }),
       getDeliveryOptions: (query = null, opts = {}) =>
         apiRequest('/delivery/cd/options', { ...opts, query }),
       getDeliverySubSystems: (systemId, opts = {}) =>
@@ -15156,6 +15398,2049 @@ ${CFG_CSS}`;
       );
     }
 
+    // §6.8 Delivery (CICD) Domain
+    const CICD_PLATFORM_NAMES = Object.freeze({
+      ci: '企业 CI 平台',
+      cd: 'DOP 交付平台',
+      release: 'DOP 交付平台',
+    });
+    const CICD_RUN_STATUS_TEXT = Object.freeze({
+      success: '成功',
+      failed: '失败',
+      running: '运行中',
+      canceled: '已取消',
+    });
+    const CICD_DEPLOY_TYPE_NAMES = Object.freeze({ '01': '紧急', '02': '常规' });
+    const CICD_DEPLOY_MODE_NAMES = Object.freeze({
+      choose_package: '制品晋级',
+      choose_branch: '分支发版',
+      branch_promotion_mix: '分支晋级混合',
+    });
+    const CICD_RELEASE_CONTENT_TYPE_NAMES = Object.freeze({
+      function_release: '功能发布',
+      defect_repairs: '缺陷修复',
+      function_rollback: '功能回退',
+    });
+    const CICD_DEMO_STEPS = Object.freeze([
+      ['代码检出', '0m 18s'],
+      ['依赖安装', '0m 42s'],
+      ['编译构建', '1m 05s'],
+      ['单元测试', '0m 36s'],
+      ['制品打包', '0m 51s'],
+      ['部署准备', '0m 28s'],
+    ]);
+    const CICD_RELEASE_PLATFORM_BASE = 'https://devops.corp.example/odo/deploy/';
+    const CICD_RELEASE_PAGE_SIZE = 5;
+    const CICD_CI_PAGE_SIZE = 10;
+    const CICD_CI_DEFAULT_WINDOW_DAYS = 7;
+    // DOP「CI 持续集成」页签默认不传 env（env 仅作可选精确过滤），时间段默认最近 7 天
+    function cicdCiDefaultTimeRange() {
+      const to = new Date();
+      const from = new Date(to.getTime() - CICD_CI_DEFAULT_WINDOW_DAYS * 86400000);
+      const fmt = (d) => {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      };
+      return { startTimeFrom: fmt(from), startTimeTo: fmt(to) };
+    }
+
+    function cicdLocalDate(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function cicdFormatDateTime(value) {
+      if (value === null || value === undefined || value === '') return '--';
+      if (typeof value === 'string' && !/^\d+$/u.test(value)) return value;
+      const ms = Number(value);
+      if (!Number.isFinite(ms) || ms <= 0) return '--';
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function cicdFormatDuration(ms) {
+      const n = Number(ms);
+      if (!Number.isFinite(n) || n <= 0) return '--';
+      if (n < 1000) return `${n}ms`;
+      const totalSec = Math.floor(n / 1000);
+      const minutes = Math.floor(totalSec / 60);
+      const seconds = totalSec % 60;
+      return minutes > 0 ? `${minutes}m ${String(seconds).padStart(2, '0')}s` : `${seconds}s`;
+    }
+
+    function cicdRunStatus(run) {
+      if (!run) return 'canceled';
+      if (run.state && run.state !== 'FINISHED') return 'running';
+      if (run.result === 'SUCCESS') return 'success';
+      if (run.result === 'FAILURE') return 'failed';
+      return 'canceled';
+    }
+
+    function cicdReleaseStatusKey(record) {
+      const flag = String(record?.deployStatusFlag ?? '');
+      if (flag === '3') return 'success';
+      if (flag === '2' || flag === '4') return 'failed';
+      if (flag === '0' || flag === '1' || flag === '5' || flag === '6' || flag === '8') return 'running';
+      return 'canceled';
+    }
+
+    function cicdDeployTypeLabel(code) {
+      const value = String(code ?? '').trim();
+      if (!value) return '--';
+      return CICD_DEPLOY_TYPE_NAMES[value] || value;
+    }
+
+    function cicdDeployTypeDetail(code) {
+      const value = String(code ?? '').trim();
+      if (!value) return '--';
+      return CICD_DEPLOY_TYPE_NAMES[value] ? `${CICD_DEPLOY_TYPE_NAMES[value]}（${value}）` : value;
+    }
+
+    function cicdDeployModeLabel(id) {
+      const value = String(id ?? '').trim();
+      if (!value) return '--';
+      return CICD_DEPLOY_MODE_NAMES[value] || value;
+    }
+
+    function cicdReleaseContentTypeName(record) {
+      const content = record?.releaseContent && typeof record.releaseContent === 'object' ? record.releaseContent : {};
+      const entities = Array.isArray(content.deployTypeEntities) ? content.deployTypeEntities : [];
+      const names = entities
+        .map((id) => CICD_RELEASE_CONTENT_TYPE_NAMES[id] || String(id ?? ''))
+        .filter(Boolean);
+      return names.length > 0 ? names.join(' / ') : '--';
+    }
+
+    function cicdReleaseScheduleNo(record) {
+      const fns = Array.isArray(record?.releaseContent?.functionContents) ? record.releaseContent.functionContents : [];
+      const releaseNum = fns[0]?.releaseNum ? String(fns[0].releaseNum) : '';
+      return releaseNum || String(record?.releaseScheduleNo || record?.deployVersion || '') || '-';
+    }
+
+    function cicdShortId(value) {
+      const text = String(value ?? '').trim();
+      return text.length > 8 ? text.slice(0, 8) : (text || '--');
+    }
+
+    function cicdParamValue(list, name) {
+      if (!Array.isArray(list)) return '';
+      const hit = list.find((item) => item && item.name === name);
+      return hit && hit.value !== null && hit.value !== undefined ? String(hit.value) : '';
+    }
+
+    function cicdParamGrid(params) {
+      const entries = Array.isArray(params)
+        ? params.map((item) => [String(item?.name ?? ''), item?.value ?? ''])
+        : Object.entries(params && typeof params === 'object' ? params : {});
+      if (entries.length === 0) return null;
+      return h(
+        'div',
+        { className: 'heluo-wb-cicd-kv-grid' },
+        entries.map(([k, v], idx) => {
+          const empty = v === '' || v === null || v === undefined;
+          return h(
+            'div',
+            { key: `${k}-${idx}`, className: 'heluo-wb-cicd-kv' },
+            h('div', { className: 'heluo-wb-cicd-k' }, k),
+            h('div', { className: `heluo-wb-cicd-v${empty ? ' is-empty' : ''}` }, empty ? '(空)' : String(v)),
+          );
+        }),
+      );
+    }
+
+    const CICD_ID_PATTERN = /^[0-9a-f]{24,}$/iu;
+
+    // 系统字典（/scc/api/system/list）把 systemId / systemCode 解析为「code-name」，避免把 32 位 id 当作下拉文案
+    function cicdSystemInfo(item, dict) {
+      const d = dict && typeof dict === 'object' ? dict : { byId: {}, byCode: {} };
+      const rawId = String(item?.systemId ?? item?.id ?? '').trim();
+      const rawCode = String(item?.systemCode ?? item?.code ?? '').trim();
+      const entry = d.byId?.[rawId] || d.byCode?.[rawCode] || d.byId?.[rawCode] || null;
+      const reasonableCode = rawCode && !CICD_ID_PATTERN.test(rawCode) ? rawCode : '';
+      const code = entry?.code || reasonableCode || (item?.subSystemCode || '').split('.')[0] || '';
+      const name = entry?.name || String(item?.systemName ?? item?.name ?? '').trim() || '';
+      const key = entry?.id || code || rawId;
+      const label = code && name && name !== code
+        ? `${code}-${name}`
+        : (name || code || (rawId ? `未知系统(${rawId.slice(0, 8)})` : ''));
+      return { key, code, name, label };
+    }
+
+    function cicdSystemLabel(item, dict) {
+      return cicdSystemInfo(item, dict).label;
+    }
+
+    function cicdMergeFacets(prev, items) {
+      const systems = Array.isArray(prev?.systems) ? [...prev.systems] : [];
+      const subsystems = Array.isArray(prev?.subsystems) ? [...prev.subsystems] : [];
+      const envs = Array.isArray(prev?.envs) ? [...prev.envs] : [];
+      const add = (list, id, extra = {}) => {
+        const key = String(id ?? '').trim();
+        if (!key) return;
+        const idx = list.findIndex((item) => item.id === key);
+        const next = { ...(idx >= 0 ? list[idx] : null), ...extra, id: key };
+        if (idx >= 0) list[idx] = next;
+        else list.push(next);
+      };
+      for (const item of Array.isArray(items) ? items : []) {
+        if (!item || typeof item !== 'object') continue;
+        add(systems, item.systemId, { code: item.systemCode, name: item.systemName });
+        add(subsystems, item.subSystemId, { code: item.subSystemCode, name: item.subSystemName });
+        add(envs, item.deployEnv, { name: item.deployEnv });
+      }
+      return { systems, subsystems, envs };
+    }
+
+    function cicdMergeReleaseItems(prev, incoming) {
+      const merged = Array.isArray(prev) ? [...prev] : [];
+      const seen = new Set(merged.map((item) => String(item?.applyId ?? '')));
+      for (const item of Array.isArray(incoming) ? incoming : []) {
+        const key = String(item?.applyId ?? '');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(item);
+      }
+      return merged;
+    }
+
+    const cicdRunKey = (run) => `${run?.lineId || ''}#${run?.buildNum}`;
+
+    function cicdMergeRuns(prev, incoming) {
+      const merged = Array.isArray(prev) ? [...prev] : [];
+      const seen = new Set(merged.map(cicdRunKey));
+      for (const run of Array.isArray(incoming) ? incoming : []) {
+        const key = cicdRunKey(run);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(run);
+      }
+      return merged;
+    }
+
+    function cicdFlattenRuns(data) {
+      return Array.isArray(data?.runs) ? data.runs : [];
+    }
+
+    const CICD_RELEASE_TYPE_LABELS = {
+      choose_package: '制品晋级',
+      choose_branch: '分支发版',
+      branch_promotion_mix: '分支晋级混合',
+    };
+    const CICD_DEPLOY_TYPE_LABELS = { '01': '紧急', '02': '常规' };
+    const CICD_RELEASE_CONTENT_LABELS = {
+      function_release: '功能发布',
+      defect_repairs: '缺陷修复',
+      function_rollback: '功能回退',
+    };
+    const CICD_DRAFT_PARAM_LABELS = {
+      moduleName: '模块名',
+      sysChangeIds: '系统变更单号',
+      deployEnv: '部署环境',
+      branchName: '分支名',
+      userName: '用户',
+      applyID: '发版申请单号',
+      jobNumber: '构建号',
+    };
+
+    /** 组装「新发版草稿」的可确认字段模型，字段口径对齐 FDOP1701 / DopDeploy 与 getParams。 */
+    function cicdBuildReleaseDraftModel(record, detail) {
+      const flowParams = detail?.params && typeof detail.params === 'object' ? detail.params : {};
+      const buildParams = Array.isArray(detail?.buildParams) ? detail.buildParams : [];
+      const baseFields = [
+        { key: 'releaseScheduleNo', label: '排期编号', source: 'releaseContent.functionContents[0].releaseNum', value: cicdReleaseScheduleNo(record), readonly: true },
+        { key: 'planDate', label: '计划上线日期', source: 'deploy.planDate', value: String(record?.planDate ?? ''), readonly: true },
+        { key: 'codeBase', label: '代码仓库', source: 'deploy.codeBase', value: String(record?.codeBase ?? ''), readonly: true },
+        { key: 'deployEnv', label: '部署环境', source: 'deploy.deployEnv', value: String(record?.deployEnv ?? '') },
+        { key: 'deployType', label: '发版类型', source: 'deploy.deployType', value: String(record?.deployType ?? ''),
+          options: [{ value: '01', label: '紧急' }, { value: '02', label: '常规' }] },
+        { key: 'releaseTypeId', label: '部署类型', source: 'deploy.releaseTypeId', value: String(record?.releaseTypeId ?? ''),
+          options: Object.entries(CICD_RELEASE_TYPE_LABELS).map(([value, label]) => ({ value, label: `${label}（${value}）` })) },
+        { key: 'codeSub', label: '代码库分支', source: 'deploy.codeSub', value: String(record?.codeSub ?? '') },
+        { key: 'deployVersion', label: '部署版本', source: 'deploy.deployVersion', value: String(record?.deployVersion ?? '') },
+      ];
+      const paramFields = Object.entries(flowParams).map(([key, value]) => ({
+        key,
+        label: CICD_DRAFT_PARAM_LABELS[key] || key,
+        source: 'FDOP1701 flowData.params',
+        value: value === null || value === undefined ? '' : String(value),
+      }));
+      if (paramFields.length === 0) {
+        for (const key of ['moduleName', 'sysChangeIds']) {
+          const hit = buildParams.find((item) => item && item.name === key);
+          paramFields.push({
+            key,
+            label: CICD_DRAFT_PARAM_LABELS[key] || key,
+            source: '待反推（flowData.params 为空）',
+            value: hit && hit.value !== null && hit.value !== undefined ? String(hit.value) : '',
+          });
+        }
+      }
+      return {
+        applyId: String(record?.applyId ?? ''),
+        shortId: cicdShortId(record?.applyId),
+        systemLabel: [record?.systemName, record?.subSystemName].filter(Boolean).join(' / ')
+          || String(record?.subSystemCode || record?.componentName || '--'),
+        component: String(record?.componentName || ''),
+        applicant: record?.userName
+          ? `${record.userName}${record.applyUser ? `（${record.applyUser}）` : ''}`
+          : String(record?.applyUser || ''),
+        scheduleNo: cicdReleaseScheduleNo(record),
+        contentTypes: Array.isArray(record?.releaseContent?.deployTypeEntities)
+          ? record.releaseContent.deployTypeEntities.map((t) => CICD_RELEASE_CONTENT_LABELS[t] || t).join(' / ')
+          : '',
+        releaseNames: Array.isArray(record?.releaseContent?.functionContents)
+          ? record.releaseContent.functionContents.map((c) => c?.releaseName).filter(Boolean).join(' / ')
+          : '',
+        buildNum: detail?.buildNum ?? record?.buildNum ?? null,
+        buildParams,
+        fallback: detail?.fallback || {},
+        fieldSources: detail?.fieldSources || {},
+        baseFields,
+        paramFields,
+      };
+    }
+
+    /** 按 flowData.json 的 fdop1701Data 结构组装 FDOP1701/start 提交参数，覆盖草稿中用户调整过的字段。 */
+    function cicdBuildReleaseSubmitPayload(record, detail, values) {
+      const model = cicdBuildReleaseDraftModel(record, detail);
+      const chosen = values && typeof values === 'object' ? values : {};
+      const pickField = (field, prefix) => {
+        const key = `${prefix}:${field.key}`;
+        return Object.prototype.hasOwnProperty.call(chosen, key)
+          ? String(chosen[key] ?? '')
+          : String(field.value ?? '');
+      };
+      const base = Object.fromEntries(model.baseFields.map((f) => [f.key, pickField(f, 'base')]));
+      const params = {};
+      for (const f of model.paramFields) params[f.key] = pickField(f, 'param');
+      const content = detail?.releaseContent || record?.releaseContent || {};
+      const functionContents = Array.isArray(content.functionContents) ? content.functionContents : [];
+      return {
+        deploy: {
+          applyId: model.applyId || undefined,
+          componentName: model.component || undefined,
+          subSystemId: detail?.subSystemId || record?.subSystemId || undefined,
+          systemId: detail?.systemId || record?.systemId || undefined,
+          teamId: detail?.teamId || record?.teamId || undefined,
+          projectId: record?.projectId || undefined,
+          applyUserCode: detail?.applyUser || record?.applyUser || undefined,
+          applyUserName: detail?.userName || record?.userName || undefined,
+          codeBase: base.codeBase,
+          codeBaseName: base.codeBase,
+          codeSub: base.codeSub,
+          deployEnv: base.deployEnv,
+          deployType: base.deployType,
+          deployVersion: base.deployVersion,
+          planDate: base.planDate,
+        },
+        releaseTypeId: base.releaseTypeId,
+        params,
+        releaseDeployContentInfo: {
+          deployTypeEntities: Array.isArray(content.deployTypeEntities) ? content.deployTypeEntities : [],
+          functionContents,
+          defectRepairs: Array.isArray(content.defectRepairs) ? content.defectRepairs : [],
+        },
+        chooseReleaseIds: functionContents.map((c) => c?.id).filter(Boolean),
+        auditUser: Array.isArray(detail?.auditUser) ? detail.auditUser : [],
+        needReview: Boolean(detail?.needReview),
+        isHasAudit: detail?.isHasAudit || '0',
+      };
+    }
+
+    function cicdBuildReleaseExplainPrompt(record) {
+      const summary = {
+        applyId: record?.applyId || '',
+        deployEnv: record?.deployEnv || '',
+        codeSub: record?.codeSub || '',
+        flowParams: record?.flowParams || {},
+        buildNum: record?.buildNum || null,
+        buildParams: Array.isArray(record?.buildParams) ? record.buildParams : [],
+        fallback: record?.fallback || {},
+      };
+      return [
+        '请解释以下测试发版记录的反推触发参数来源与口径差异：',
+        JSON.stringify(summary, null, 2),
+        '要求：逐项说明 flowData.params、validateNumber → getParams 与回退口径的来源；明确指出申请侧与构建侧口径不一致处；不编造未返回字段，不自动提交任何写接口。',
+      ].join('\n');
+    }
+
+    function cicdBuildCiAnalysisPrompt(run) {
+      const summary = {
+        subSystemCode: run?.subSystemCode || '',
+        pipelineType: run?.pipelineType || '',
+        pipelineName: run?.pipelineName || '',
+        buildNum: run?.buildNum ?? null,
+        result: run?.result || '',
+        state: run?.state || '',
+        durationInMillis: run?.durationInMillis ?? null,
+        gitBranchName: run?.gitBranchName || '',
+        gitCommitId: run?.gitCommitId || '',
+        trigger: run?.triggerInfo?.content || '',
+        foundFailureCauses: Array.isArray(run?.foundFailureCauses) ? run.foundFailureCauses : [],
+      };
+      return [
+        '请分析以下 CI 构建记录并给出排查建议：',
+        JSON.stringify(summary, null, 2),
+        '要求：只基于返回字段与 foundFailureCauses 分析；不编造节点日志或未提供的步骤结果；若信息不足请说明需要补充的字段，不自动触发重跑或写接口。',
+      ].join('\n');
+    }
+
+    function cicdSelectPill({ label, value, options, onChange, testId }) {
+      return h(
+        'span',
+        { className: `heluo-wb-cicd-pill${value ? ' on' : ''}` },
+        h('span', { className: 'heluo-wb-cicd-pill-label' }, label),
+        h(
+          'select',
+          {
+            className: 'heluo-wb-cicd-select',
+            value,
+            'data-testid': testId,
+            onChange: (e) => onChange(e.target.value),
+          },
+          options.map(([optValue, optLabel]) => h('option', { key: optValue || '__all', value: optValue }, optLabel)),
+        ),
+      );
+    }
+
+    function cicdChip(label, count, active, onClick, testId) {
+      return h(
+        'button',
+        {
+          key: testId || label,
+          type: 'button',
+          className: `heluo-wb-cicd-chip${active ? ' on' : ''}`,
+          'data-testid': testId,
+          onClick,
+        },
+        label,
+        h('span', { className: 'heluo-wb-cicd-chip-n' }, String(count)),
+      );
+    }
+
+    function cicdPlatformButton(label, rawUrl, testId) {
+      const safeUrl = sanitizePortalHref(rawUrl);
+      if (!safeUrl) return null;
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: 'heluo-wb-btn-sm',
+          'data-testid': testId,
+          onClick: () => openExternalUrl(safeUrl),
+        },
+        label,
+      );
+    }
+
+    function cicdFieldNode(label, value, key) {
+      const text = value === null || value === undefined || value === '' ? '--' : String(value);
+      return h(
+        'div',
+        { key: key || label, className: 'heluo-wb-cicd-field' },
+        h('div', { className: 'heluo-wb-cicd-field-k' }, label),
+        h('div', { className: 'heluo-wb-cicd-field-v' }, text),
+      );
+    }
+
+    function cicdReleasePlatformUrl(applyId) {
+      return `${CICD_RELEASE_PLATFORM_BASE}${encodeURIComponent(String(applyId ?? ''))}`;
+    }
+
+    /** 主流 Agent 风格「新发版草稿」结构化表单对话框：核对真实提交参数，提交后经确认调用 DOP 发版接口。 */
+    function ReleaseDraftModal({ record, onClose, onNotify }) {
+      const dialogRef = useRef(null);
+      const [detail, setDetail] = useState(null);
+      const [detailLoading, setDetailLoading] = useState(true);
+      const [detailError, setDetailError] = useState('');
+      const [submitError, setSubmitError] = useState('');
+      const [submitting, setSubmitting] = useState(false);
+      const [values, setValues] = useState({});
+      const [showRaw, setShowRaw] = useState(false);
+      useDialogA11y({ open: true, onClose, containerRef: dialogRef });
+
+      useEffect(() => {
+        let cancelled = false;
+        const applyId = String(record?.applyId || '');
+        setDetailLoading(true);
+        setDetailError('');
+        Promise.resolve(workbenchApi.getTestReleaseDetail(applyId))
+          .then((res) => {
+            if (cancelled) return;
+            setDetail(res || null);
+            setValues({});
+          })
+          .catch(() => {
+            if (cancelled) return;
+            setDetailError('申请侧/构建侧参数反推暂不可用，以下仅基于列表卡片字段生成草稿，缺失项请标注待补充。');
+          })
+          .finally(() => { if (!cancelled) setDetailLoading(false); });
+        return () => { cancelled = true; };
+      }, [record?.applyId]);
+
+      const model = cicdBuildReleaseDraftModel(record, detail);
+      const setValue = (key, value) => setValues((prev) => ({ ...prev, [key]: value }));
+      const renderField = (field, prefix) => {
+        const storeKey = `${prefix}:${field.key}`;
+        const current = Object.prototype.hasOwnProperty.call(values, storeKey)
+          ? String(values[storeKey] ?? '')
+          : String(field.value ?? '');
+        const changed = !field.readonly && current !== String(field.value ?? '');
+        return h(
+          'div',
+          { key: storeKey, className: `heluo-wb-draft-field${field.full ? ' full' : ''}` },
+          h(
+            'div',
+            { className: 'heluo-wb-draft-label' },
+            field.label,
+            field.readonly
+              ? h('span', { className: 'heluo-wb-draft-readonly-tag' }, '参考')
+              : (changed ? h('span', { className: 'heluo-wb-draft-change' }, '待确认') : null),
+          ),
+          field.readonly
+            ? h('div', {
+              className: 'heluo-wb-draft-readonly-val',
+              'data-testid': `wb-draft-${storeKey}`,
+              title: '参考值，不可修改',
+            }, String(field.value ?? '').trim() || '--')
+            : (field.options
+              ? h(
+                'select',
+                {
+                  className: 'heluo-wb-input',
+                  'data-testid': `wb-draft-${storeKey}`,
+                  value: current,
+                  onChange: (e) => setValue(storeKey, e.target.value),
+                },
+                h('option', { value: '' }, `请选择${field.label}`),
+                ...field.options.map((opt) => h('option', { key: opt.value, value: opt.value }, opt.label)),
+              )
+              : h('input', {
+                type: 'text',
+                className: 'heluo-wb-input',
+                'data-testid': `wb-draft-${storeKey}`,
+                placeholder: `请输入${field.label}`,
+                value: current,
+                onChange: (e) => setValue(storeKey, e.target.value),
+              })),
+          field.readonly ? null : h('div', { className: 'heluo-wb-draft-old' }, '历史值：', h('b', null, String(field.value ?? '').trim() || '空')),
+        );
+      };
+
+      const buildMap = model.buildParams.reduce((acc, item) => {
+        if (item && item.name) acc[item.name] = String(item.value ?? '');
+        return acc;
+      }, {});
+      const confirm = async () => {
+        if (submitting) return;
+        setSubmitting(true);
+        setSubmitError('');
+        try {
+          const payload = cicdBuildReleaseSubmitPayload(record, detail, values);
+          const res = await workbenchApi.submitTestRelease(payload);
+          onClose?.();
+          const suffix = res?.data !== null && res?.data !== undefined ? `（返回 ${res.data}）` : '';
+          onNotify?.(`已提交测试发版 ${model.shortId} 至 DOP 发版接口${suffix}`);
+        } catch (err) {
+          setSubmitError(err?.message || '提交测试发版失败，请稍后重试');
+        } finally {
+          setSubmitting(false);
+        }
+      };
+
+      return h(
+        'div',
+        {
+          className: 'heluo-wb-modal-backdrop',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': '新发版草稿',
+          'data-testid': 'wb-cicd-release-draft-modal',
+          onMouseDown: createBackdropMouseDown(onClose),
+        },
+        h(
+          'div',
+          { ref: dialogRef, tabIndex: -1, className: 'heluo-wb-modal heluo-wb-draft-modal' },
+          h(
+            'div',
+            { className: 'heluo-wb-modal-head heluo-wb-draft-head' },
+            h(
+              'div',
+              { className: 'heluo-wb-draft-head-main' },
+              h('span', { className: 'heluo-wb-draft-skill' }, '✦ 测试发版参数复用'),
+              h('div', { className: 'heluo-wb-draft-title' }, '新建测试发版草稿'),
+              h('div', { className: 'heluo-wb-draft-sub' }, '核对历史发版参数并调整新发版配置，提交后由 AI 校验差异并调用后端 DOP 发版接口。'),
+            ),
+            h('button', { type: 'button', className: 'heluo-wb-modal-close', onClick: onClose, 'aria-label': '关闭' }, '✕'),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-modal-body' },
+            h(
+              'div',
+              { className: 'heluo-wb-draft-source' },
+              h('span', null, '来源发版单 '),
+              h('strong', null, model.shortId),
+              h('span', null, `· ${model.systemLabel}`),
+              h('span', { className: 'heluo-wb-draft-safe' }, '只读来源 · 不自动提交'),
+            ),
+            detailError ? h('div', { className: 'heluo-wb-cicd-note' }, detailError) : null,
+            submitError ? h('div', { className: 'heluo-wb-banner heluo-wb-banner-err', style: { margin: 0 } }, submitError) : null,
+            detailLoading ? h('div', { className: 'heluo-wb-cicd-note' }, '正在核对申请侧与构建侧参数...') : null,
+            h(
+              'div',
+              { className: 'heluo-wb-draft-group' },
+              h(
+                'div',
+                { className: 'heluo-wb-draft-group-head' },
+                h('div', { className: 'heluo-wb-draft-group-title' }, h('span', { className: 'heluo-wb-draft-group-idx' }, '1'), '历史记录'),
+                h('div', { className: 'heluo-wb-draft-group-cap' }, '只读上下文，用于差异比对'),
+              ),
+              h(
+                'div',
+                { className: 'heluo-wb-draft-grid' },
+                h('div', { className: 'heluo-wb-draft-field' }, h('div', { className: 'heluo-wb-draft-label' }, '组件'), h('div', { className: 'heluo-wb-draft-readonly' }, model.component || '--')),
+                h('div', { className: 'heluo-wb-draft-field' }, h('div', { className: 'heluo-wb-draft-label' }, '申请人'), h('div', { className: 'heluo-wb-draft-readonly' }, model.applicant || '--')),
+                h('div', { className: 'heluo-wb-draft-field' }, h('div', { className: 'heluo-wb-draft-label' }, '发布内容类型'), h('div', { className: 'heluo-wb-draft-readonly' }, model.contentTypes || '--')),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'heluo-wb-draft-group' },
+              h(
+                'div',
+                { className: 'heluo-wb-draft-group-head' },
+                h('div', { className: 'heluo-wb-draft-group-title' }, h('span', { className: 'heluo-wb-draft-group-idx' }, '2'), '发版配置'),
+              ),
+              h('div', { className: 'heluo-wb-draft-grid' }, ...model.baseFields.map((f) => renderField(f, 'base'))),
+            ),
+            h(
+              'div',
+              { className: 'heluo-wb-draft-group' },
+              h(
+                'div',
+                { className: 'heluo-wb-draft-group-head' },
+                h('div', { className: 'heluo-wb-draft-group-title' }, h('span', { className: 'heluo-wb-draft-group-idx' }, '3'), '申请侧自定义参数'),
+              ),
+              h('div', { className: 'heluo-wb-draft-grid' }, ...model.paramFields.map((f) => renderField(f, 'param'))),
+            ),
+            h(
+              'button',
+              { type: 'button', className: 'heluo-wb-draft-detail-toggle', onClick: () => setShowRaw((v) => !v) },
+              showRaw ? '▾ 收起原始参数（核对用）' : '▸ 查看原始参数（核对用）',
+            ),
+            showRaw
+              ? h(
+                'div',
+                { className: 'heluo-wb-draft-raw' },
+                h('div', { className: 'heluo-wb-draft-raw-title' }, '申请侧 flowData.params'),
+                h('div', { className: 'heluo-wb-draft-raw-line' },
+                  Object.keys(detail?.params || {}).length > 0
+                    ? Object.entries(detail.params).map(([k, v]) => h('div', { key: k }, h('code', null, k), ' = ', String(v ?? '')))
+                    : '（空）将按 deploy 字段 + 构建侧参数回退'),
+                h('div', { className: 'heluo-wb-draft-raw-title' }, `构建侧 getParams${model.buildNum ? ` · #${model.buildNum}` : ''}`),
+                h('div', { className: 'heluo-wb-draft-raw-line' },
+                  buildMap && Object.keys(buildMap).length > 0
+                    ? Object.entries(buildMap).map(([k, v]) => h('div', { key: k }, h('code', null, k), ' = ', v || '(空)'))
+                    : '（未关联构建号或构建侧参数未返回）'),
+                model.fallback && Object.keys(model.fallback).length > 0
+                  ? h('div', { className: 'heluo-wb-draft-raw-line' }, '回退口径：', Object.entries(model.fallback).map(([k, v]) => `${k}=${v}`).join(' · '))
+                  : null,
+                h('div', { className: 'heluo-wb-draft-raw-line' }, '口径说明：构建侧 deployEnv / branchName 属 CI 构建 job 入参，不与申请侧静默合并。'),
+              )
+              : null,
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-modal-foot' },
+            h('div', { className: 'heluo-wb-draft-foot-note' }, '提交后将调用后端 DOP 发版接口（FDOP1701/start）'),
+            h('button', { type: 'button', className: 'heluo-wb-btn-sm', onClick: onClose, disabled: submitting }, '取消'),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-btn-sm solid',
+                'data-testid': 'wb-cicd-release-draft-confirm',
+                onClick: confirm,
+                disabled: submitting,
+              },
+              submitting ? '提交中…' : '提交',
+            ),
+          ),
+        ),
+      );
+    }
+
+    function MyFollowEditor({ options, subSystemsFor, draft, onChange, onSave, onCancel }) {
+      const dialogRef = useRef(null);
+      useDialogA11y({ open: true, onClose: onCancel, containerRef: dialogRef });
+      const setRow = (index, key, value) => {
+        onChange(draft.map((row, i) => (i === index
+          ? { ...row, [key]: value, ...(key === 'system' ? { subSystem: '' } : {}) }
+          : row)));
+      };
+      return h(
+        'div',
+        {
+          className: 'heluo-wb-modal-backdrop',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': '编辑我的关注',
+          'data-testid': 'wb-cicd-myfollow-modal',
+          onMouseDown: createBackdropMouseDown(onCancel),
+        },
+        h(
+          'div',
+          { ref: dialogRef, tabIndex: -1, className: 'heluo-wb-modal heluo-wb-myfollow-modal' },
+          h(
+            'div',
+            { className: 'heluo-wb-modal-head' },
+            h('div', { className: 'heluo-wb-modal-title' }, '编辑我的关注'),
+            h('button', { type: 'button', className: 'heluo-wb-modal-close', onClick: onCancel, 'aria-label': '关闭' }, '✕'),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-modal-body' },
+            ...draft.map((row, i) => h(
+              'div',
+              { key: i, className: 'heluo-wb-myfollow-row' },
+              h('input', {
+                type: 'checkbox',
+                checked: !!row.checked,
+                'data-testid': `wb-cicd-myfollow-row-check-${i}`,
+                onChange: (e) => setRow(i, 'checked', e.target.checked),
+              }),
+              h(
+                'select',
+                {
+                  className: `heluo-wb-input${row.system ? '' : ' placeholder'}`,
+                  value: row.system || '',
+                  'data-testid': `wb-cicd-myfollow-row-system-${i}`,
+                  onChange: (e) => setRow(i, 'system', e.target.value),
+                },
+                h('option', { value: '', disabled: true }, '请选择系统'),
+                ...options.map((opt) => h('option', { key: opt.key, value: opt.key }, opt.label)),
+              ),
+              h(
+                'select',
+                {
+                  className: `heluo-wb-input${row.subSystem ? '' : ' placeholder'}`,
+                  value: row.subSystem || '',
+                  disabled: !row.system,
+                  'data-testid': `wb-cicd-myfollow-row-sub-${i}`,
+                  onChange: (e) => setRow(i, 'subSystem', e.target.value),
+                },
+                h('option', { value: '', disabled: true }, '请选择子系统'),
+                h('option', { value: 'all' }, '全部子系统'),
+                ...subSystemsFor(row.system).map((code) => h('option', { key: code, value: code }, code)),
+              ),
+              h('button', {
+                type: 'button',
+                className: 'heluo-wb-myfollow-del',
+                'aria-label': '删除',
+                'data-testid': `wb-cicd-myfollow-row-del-${i}`,
+                onClick: () => onChange(draft.filter((_, idx) => idx !== i)),
+              }, '✕'),
+            )),
+            h('button', {
+              type: 'button',
+              className: 'heluo-wb-myfollow-add',
+              'data-testid': 'wb-cicd-myfollow-add',
+              onClick: () => onChange([...draft, { system: '', subSystem: '', checked: true }]),
+            }, '+ 添加关注的系统 / 子系统'),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-modal-foot' },
+            h('button', {
+              type: 'button',
+              className: 'heluo-wb-btn',
+              'data-testid': 'wb-cicd-myfollow-cancel',
+              onClick: onCancel,
+            }, '取消'),
+            h('button', {
+              type: 'button',
+              className: 'heluo-wb-btn primary',
+              'data-testid': 'wb-cicd-myfollow-save',
+              onClick: onSave,
+            }, '确定'),
+          ),
+        ),
+      );
+    }
+
+    function CicdDomain({ brandLabels, onStagePrompt, onNotify, activeTeam }) {
+      const rootRef = useRef(null);
+      const stagePrompt = typeof onStagePrompt === 'function' ? onStagePrompt : () => {};
+      const notify = typeof onNotify === 'function' ? onNotify : () => {};
+      const [subTab, setSubTab] = useState('ci');
+      const [systemDict, setSystemDict] = useState({ byId: {}, byCode: {} });
+      const [myFollowOn, setMyFollowOn] = useState(false);
+      const [myFollows, setMyFollows] = useState([]);
+      const [myFollowEditorOpen, setMyFollowEditorOpen] = useState(false);
+      const [myFollowDraft, setMyFollowDraft] = useState([]);
+
+      useEffect(() => {
+        let cancelled = false;
+        Promise.resolve()
+          .then(() => workbenchApi.listCicdSystems())
+          .then((res) => {
+            if (cancelled) return;
+            const byId = {};
+            const byCode = {};
+            for (const item of Array.isArray(res?.items) ? res.items : []) {
+              if (item?.id) byId[item.id] = item;
+              if (item?.code) byCode[item.code] = item;
+            }
+            setSystemDict({ byId, byCode });
+          })
+          .catch(() => {});
+        return () => { cancelled = true; };
+      }, []);
+
+      // 「我的关注」：CI / 测试发版共享的系统 + 子系统关注项，按系统主键与英文 subSystemCode 匹配
+      const myFollowSystemOptions = () => {
+        const map = new Map();
+        const push = (item) => {
+          const info = cicdSystemInfo(item, systemDict);
+          if (!info.key || !info.label || info.label.startsWith('未知系统')) return;
+          if (!map.has(info.key)) map.set(info.key, { key: info.key, label: info.label });
+        };
+        (ciRuns || []).forEach(push);
+        (releaseData?.items || []).forEach(push);
+        Object.values(systemDict?.byId || {}).forEach((entry) => push({ id: entry.id, code: entry.code, name: entry.name }));
+        return [...map.values()];
+      };
+      const myFollowSubSystems = (systemKey) => {
+        if (!systemKey) return [];
+        const codes = new Set();
+        [...(ciRuns || []), ...(releaseData?.items || [])].forEach((item) => {
+          if (cicdSystemInfo(item, systemDict).key === systemKey && item.subSystemCode) {
+            codes.add(String(item.subSystemCode));
+          }
+        });
+        return [...codes].sort();
+      };
+      const myFollowMatch = (record) => {
+        if (!myFollowOn) return true;
+        const active = (myFollows || []).filter((item) => item.checked && item.system);
+        if (!active.length) return false;
+        const key = cicdSystemInfo(record, systemDict).key;
+        return active.some((item) => key === item.system
+          && (!item.subSystem || item.subSystem === 'all' || String(record.subSystemCode || '') === item.subSystem));
+      };
+      const renderMyFollowBar = () => h(
+        'span',
+        { className: 'heluo-wb-myfollow' },
+        h(
+          'label',
+          { className: `heluo-wb-myfollow-check${myFollowOn ? ' on' : ''}` },
+          h('input', {
+            type: 'checkbox',
+            checked: myFollowOn,
+            'data-testid': 'wb-cicd-myfollow-check',
+            onChange: (e) => {
+              setMyFollowOn(!!e.target.checked);
+              setCiPage(1);
+              setReleasePage(1);
+              setReleaseData({ items: [], total: 0 });
+            },
+          }),
+          '我的关注',
+        ),
+        h('button', {
+          type: 'button',
+          className: 'heluo-wb-myfollow-edit',
+          'data-testid': 'wb-cicd-myfollow-edit',
+          onClick: () => {
+            if (!myFollowEditorOpen) setMyFollowDraft((myFollows || []).map((item) => ({ ...item })));
+            setMyFollowEditorOpen((open) => !open);
+          },
+        }, '编辑'),
+      );
+
+      const [ciLoading, setCiLoading] = useState(false);
+      const [ciError, setCiError] = useState('');
+      const [ciRuns, setCiRuns] = useState([]);
+      const [ciTotal, setCiTotal] = useState(0);
+      const [ciPage, setCiPage] = useState(1);
+      const [ciPartialErrors, setCiPartialErrors] = useState([]);
+      const [ciRefresh, setCiRefresh] = useState(0);
+      const [ciStatus, setCiStatus] = useState('all');
+      const [ciSystemCode, setCiSystemCode] = useState('');
+      const [ciSubSystemId, setCiSubSystemId] = useState('');
+      const [ciBuildKey, setCiBuildKey] = useState('');
+      const [ciRunExtras, setCiRunExtras] = useState({});
+      const [ciArtifactPending, setCiArtifactPending] = useState({});
+      const [ciArtifactFailed, setCiArtifactFailed] = useState({});
+      const ciRunExtrasCacheRef = useRef({});
+
+      const [releaseLoading, setReleaseLoading] = useState(false);
+      const [releaseError, setReleaseError] = useState('');
+      const [releaseData, setReleaseData] = useState({ items: [], total: 0 });
+      const [releaseRefresh, setReleaseRefresh] = useState(0);
+      const [releaseStatus, setReleaseStatus] = useState('all');
+      const [releaseDeployEnv, setReleaseDeployEnv] = useState('');
+      const [releasePage, setReleasePage] = useState(1);
+      const [relFilter, setRelFilter] = useState(() => ({
+        systemId: '',
+        subSystemId: '',
+        applyDateFrom: cicdLocalDate(-1),
+        applyDateTo: cicdLocalDate(0),
+      }));
+      const [releaseFacets, setReleaseFacets] = useState({ systems: [], subsystems: [], envs: [] });
+      const [relDetailId, setRelDetailId] = useState('');
+      const [relDetailHint, setRelDetailHint] = useState(null);
+      const [relDetail, setRelDetail] = useState(null);
+      const [relDetailLoading, setRelDetailLoading] = useState(false);
+      const [relDetailError, setRelDetailError] = useState('');
+      const [relDetailTick, setRelDetailTick] = useState(0);
+      const [draftRecord, setDraftRecord] = useState(null);
+
+      useEffect(() => {
+        if (subTab !== 'ci') return undefined;
+        const selectedTeamId = String(activeTeam?.id ?? '');
+        if (!selectedTeamId) {
+          setCiError('请先在顶栏选择分队后再查询 CI 构建记录');
+          setCiRuns([]);
+          setCiTotal(0);
+          setCiPartialErrors([]);
+          setCiLoading(false);
+          return undefined;
+        }
+        let cancelled = false;
+        setCiLoading(true);
+        setCiError('');
+        Promise.resolve(workbenchApi.getCiPipelines({
+          teamId: selectedTeamId,
+          ...cicdCiDefaultTimeRange(),
+          page: ciPage,
+          size: CICD_CI_PAGE_SIZE,
+        }))
+          .then((res) => {
+            if (cancelled) return;
+            const incoming = cicdFlattenRuns(res);
+            setCiRuns((prev) => (ciPage === 1 ? incoming : cicdMergeRuns(prev, incoming)));
+            setCiTotal(Number(res?.total ?? incoming.length) || 0);
+            setCiPartialErrors(Array.isArray(res?.partialErrors) ? res.partialErrors : []);
+          })
+          .catch((err) => {
+            if (cancelled) return;
+            setCiError(err?.message || '加载 CI 构建记录失败');
+            if (ciPage === 1) {
+              setCiRuns([]);
+              setCiTotal(0);
+            }
+            setCiPartialErrors([]);
+          })
+          .finally(() => {
+            if (!cancelled) setCiLoading(false);
+          });
+        return () => { cancelled = true; };
+      }, [subTab, ciRefresh, ciPage, activeTeam?.id]);
+
+      useEffect(() => {
+        ciRunExtrasCacheRef.current = {};
+        setCiRunExtras({});
+        setCiArtifactPending({});
+        setCiArtifactFailed({});
+      }, [activeTeam?.id, ciRefresh]);
+
+      // 方案 X 第二步（后端契约不变）：同一接口 GET /pipeline/2/job/runs 按 lineId 去重只调一次，
+      // 响应内分 A/B 两阶段渲染：阶段 A 先回填触发人/分支/提交，阶段 B 下一帧回填制品（三态展示）。
+      // 注：后端同步返回全部字段（约 9s），故「其他信息」同样需等该次响应，两阶段仅拆渲染节奏、不增加请求。
+      useEffect(() => {
+        if (subTab !== 'ci' || !ciRuns.length) return undefined;
+        let cancelled = false;
+        const cache = ciRunExtrasCacheRef.current;
+        const cached = {};
+        const uncachedLineIds = new Set();
+        for (const run of ciRuns) {
+          const key = `${run.lineId}:${run.buildNum}`;
+          const byBuild = cache[run.lineId];
+          if (byBuild && Object.prototype.hasOwnProperty.call(byBuild, run.buildNum)) {
+            cached[key] = byBuild[run.buildNum];
+          } else if (run.lineId) {
+            uncachedLineIds.add(run.lineId);
+          }
+        }
+        const applyPatches = (patches) => {
+          if (Object.keys(patches).length === 0) return;
+          setCiRunExtras((prev) => {
+            const next = { ...prev };
+            for (const [key, patch] of Object.entries(patches)) {
+              next[key] = { ...(next[key] || {}), ...patch };
+            }
+            return next;
+          });
+        };
+        applyPatches(cached);
+        const pendingLineIds = [...uncachedLineIds];
+        if (pendingLineIds.length === 0) return undefined;
+        setCiArtifactPending((prev) => {
+          const next = { ...prev };
+          for (const lineId of pendingLineIds) next[lineId] = true;
+          return next;
+        });
+        Promise.allSettled(pendingLineIds.map(async (lineId) => {
+          const res = await workbenchApi.getCiPipelineRuns({ lineId, start: 0, limit: 10 });
+          const byBuild = {};
+          for (const item of Array.isArray(res?.items) ? res.items : []) {
+            byBuild[item.buildNum] = {
+              triggerInfo: item.triggerInfo,
+              gitBranchName: item.gitBranchName,
+              gitCommitId: item.gitCommitId,
+              artifacts: Array.isArray(item.artifacts) ? item.artifacts : [],
+            };
+          }
+          return { lineId, byBuild };
+        })).then((settled) => {
+          if (cancelled) return;
+          const extraPatches = {};
+          const artPatches = {};
+          const failed = {};
+          const done = {};
+          settled.forEach((outcome, index) => {
+            const lineId = pendingLineIds[index];
+            done[lineId] = true;
+            // 单条线查询失败不影响主列表，未知字段留 '--'、制品显示「查询失败」
+            if (outcome.status !== 'fulfilled') {
+              failed[lineId] = true;
+              return;
+            }
+            const { byBuild } = outcome.value;
+            cache[lineId] = byBuild;
+            for (const run of ciRuns) {
+              if (run.lineId !== lineId) continue;
+              const key = `${run.lineId}:${run.buildNum}`;
+              const item = Object.prototype.hasOwnProperty.call(byBuild, run.buildNum)
+                ? byBuild[run.buildNum]
+                : { triggerInfo: null, gitBranchName: '', gitCommitId: '', artifacts: [] };
+              extraPatches[key] = {
+                triggerInfo: item.triggerInfo,
+                gitBranchName: item.gitBranchName,
+                gitCommitId: item.gitCommitId,
+              };
+              artPatches[key] = { artifacts: item.artifacts };
+            }
+          });
+          setCiArtifactPending((prev) => {
+            const next = { ...prev };
+            for (const lineId of Object.keys(done)) delete next[lineId];
+            return next;
+          });
+          if (Object.keys(failed).length > 0) setCiArtifactFailed((prev) => ({ ...prev, ...failed }));
+          // 阶段 A：先回填触发人/分支/提交（此时制品仍显示「查询中…」）
+          applyPatches(extraPatches);
+          // 阶段 B：下一帧再回填制品，避免把尚未渲染的制品误示为「无制品」
+          setTimeout(() => {
+            if (cancelled) return;
+            applyPatches(artPatches);
+          }, 0);
+        });
+        return () => { cancelled = true; };
+      }, [subTab, ciRuns]);
+
+      const loadMoreCi = useCallback(() => {
+        if (subTab !== 'ci' || ciBuildKey || ciLoading) return;
+        if (ciRuns.length >= ciTotal) return;
+        setCiPage((page) => page + 1);
+      }, [subTab, ciBuildKey, ciLoading, ciRuns.length, ciTotal]);
+
+      useEffect(() => {
+        if (subTab !== 'ci' || ciBuildKey || ciRuns.length >= ciTotal) return undefined;
+        const scroller = rootRef.current && typeof rootRef.current.closest === 'function'
+          ? rootRef.current.closest('.heluo-wb-body')
+          : null;
+        const target = scroller || (typeof window !== 'undefined' ? window : null);
+        if (!target || typeof target.addEventListener !== 'function') return undefined;
+        const onScroll = () => {
+          const nearBottom = scroller
+            ? (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 24)
+            : (typeof document !== 'undefined' && document.scrollingElement
+              ? document.scrollingElement.scrollTop + window.innerHeight >= document.scrollingElement.scrollHeight - 24
+              : false);
+          if (nearBottom) loadMoreCi();
+        };
+        target.addEventListener('scroll', onScroll, { passive: true });
+        return () => target.removeEventListener('scroll', onScroll);
+      }, [subTab, ciBuildKey, ciRuns.length, ciTotal, loadMoreCi]);
+
+      useEffect(() => {
+        if (subTab !== 'release' || relDetailId) return undefined;
+        if (relFilter.applyDateFrom && relFilter.applyDateTo && relFilter.applyDateFrom > relFilter.applyDateTo) {
+          setReleaseError('申请结束日期不能早于开始日期');
+          setReleaseData({ items: [], total: 0 });
+          return undefined;
+        }
+        let cancelled = false;
+        setReleaseLoading(true);
+        setReleaseError('');
+        const query = {
+          page: releasePage,
+          size: CICD_RELEASE_PAGE_SIZE,
+          applyDateFrom: relFilter.applyDateFrom,
+          applyDateTo: relFilter.applyDateTo,
+        };
+        const selectedTeamId = String(activeTeam?.id ?? '');
+        if (selectedTeamId) query.projectId = selectedTeamId;
+        if (relFilter.systemId) query.systemId = relFilter.systemId;
+        if (relFilter.subSystemId) query.subSystemId = relFilter.subSystemId;
+        if (releaseDeployEnv) query.deployEnv = releaseDeployEnv;
+        Promise.resolve(workbenchApi.queryTestReleases(query))
+          .then((res) => {
+            if (cancelled) return;
+            const items = Array.isArray(res?.items) ? res.items : [];
+            const total = Number(res?.total ?? items.length) || 0;
+            setReleaseData((prev) => ({
+              items: releasePage === 1 ? items : cicdMergeReleaseItems(prev.items, items),
+              total,
+            }));
+            setReleaseFacets((prev) => cicdMergeFacets(prev, items));
+          })
+          .catch((err) => {
+            if (cancelled) return;
+            setReleaseError(err?.message || '加载测试发版记录失败');
+            if (releasePage === 1) setReleaseData({ items: [], total: 0 });
+          })
+          .finally(() => {
+            if (!cancelled) setReleaseLoading(false);
+          });
+        return () => { cancelled = true; };
+      }, [
+        subTab,
+        relDetailId,
+        relFilter.systemId,
+        relFilter.subSystemId,
+        relFilter.applyDateFrom,
+        relFilter.applyDateTo,
+        releaseDeployEnv,
+        releasePage,
+        releaseRefresh,
+        activeTeam?.id,
+      ]);
+
+      const loadMoreRelease = useCallback(() => {
+        if (subTab !== 'release' || relDetailId || releaseLoading) return;
+        if (releaseData.items.length >= releaseData.total) return;
+        setReleasePage((page) => page + 1);
+      }, [subTab, relDetailId, releaseLoading, releaseData.items.length, releaseData.total]);
+
+      useEffect(() => {
+        if (subTab !== 'release' || relDetailId || releaseData.items.length >= releaseData.total) return undefined;
+        const scroller = rootRef.current && typeof rootRef.current.closest === 'function'
+          ? rootRef.current.closest('.heluo-wb-body')
+          : null;
+        const target = scroller || (typeof window !== 'undefined' ? window : null);
+        if (!target || typeof target.addEventListener !== 'function') return undefined;
+        const onScroll = () => {
+          const nearBottom = scroller
+            ? (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 24)
+            : (typeof document !== 'undefined' && document.scrollingElement
+              ? document.scrollingElement.scrollTop + window.innerHeight >= document.scrollingElement.scrollHeight - 24
+              : false);
+          if (nearBottom) loadMoreRelease();
+        };
+        target.addEventListener('scroll', onScroll, { passive: true });
+        return () => target.removeEventListener('scroll', onScroll);
+      }, [subTab, relDetailId, releaseData.items.length, releaseData.total, loadMoreRelease]);
+
+      useEffect(() => {
+        if (subTab !== 'release' || !relDetailId) {
+          setRelDetail(null);
+          setRelDetailError('');
+          setRelDetailLoading(false);
+          return undefined;
+        }
+        let cancelled = false;
+        setRelDetail(null);
+        setRelDetailLoading(true);
+        setRelDetailError('');
+        Promise.resolve(workbenchApi.getTestReleaseDetail(relDetailId))
+          .then((res) => {
+            if (cancelled) return;
+            setRelDetail(res && typeof res === 'object' ? res : null);
+          })
+          .catch((err) => {
+            if (cancelled) return;
+            setRelDetailError(err?.message || '加载测试发版详情失败');
+          })
+          .finally(() => {
+            if (!cancelled) setRelDetailLoading(false);
+          });
+        return () => { cancelled = true; };
+      }, [subTab, relDetailId, relDetailTick]);
+
+      const renderSubTabs = () => h(
+        'div',
+        { className: 'heluo-wb-subtabs heluo-wb-cicd-subtabs', role: 'tablist', 'aria-label': '交付（CICD）二级页签' },
+        [['ci', 'CI 持续集成'], ['cd', 'CD 持续交付'], ['release', '测试发版']].map(([key, label]) => h(
+          'button',
+          {
+            key,
+            type: 'button',
+            role: 'tab',
+            'aria-selected': subTab === key,
+            'data-testid': `wb-cicd-subtab-${key}`,
+            className: `heluo-wb-subtab${subTab === key ? ' active' : ''}`,
+            onClick: () => {
+              setSubTab(key);
+              setCiBuildKey('');
+              setRelDetailId('');
+              setRelDetailHint(null);
+            },
+          },
+          label,
+        )),
+      );
+
+      const renderCiBuildDetail = (run) => {
+        const st = cicdRunStatus(run);
+        const failed = st === 'failed';
+        const causes = Array.isArray(run.foundFailureCauses) ? run.foundFailureCauses : [];
+        const steps = CICD_DEMO_STEPS.map(([name, dur], idx) => ({
+          name,
+          dur,
+          status: failed && idx === 2 ? 'failed' : (failed && idx > 2 ? 'skipped' : 'success'),
+        }));
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-detail-head' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-cicd-back',
+                'data-testid': 'wb-cicd-ci-build-back',
+                onClick: () => setCiBuildKey(''),
+              },
+              '← 返回',
+            ),
+            h('span', { className: 'heluo-wb-cicd-detail-title' }, `#${run.buildNum}`),
+            h('span', { className: `heluo-wb-cicd-dot ${st}` }),
+            h('span', { className: `heluo-wb-cicd-status ${st}` }, CICD_RUN_STATUS_TEXT[st] || st),
+            h('span', { className: 'heluo-wb-cicd-detail-platform' }, CICD_PLATFORM_NAMES.ci),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-field-grid' },
+            cicdFieldNode('子系统', run.subSystemCode),
+            cicdFieldNode('流水线类型', run.pipelineType),
+            cicdFieldNode('项目 / 仓库', run.pipelineName),
+            cicdFieldNode('分支', run.gitBranchName),
+            cicdFieldNode('提交版本', run.gitCommitId),
+            cicdFieldNode('触发方式', run.triggerInfo?.content),
+            cicdFieldNode('开始时间', cicdFormatDateTime(run.startTime)),
+            cicdFieldNode('总耗时', cicdFormatDuration(run.durationInMillis)),
+            cicdFieldNode('结果 / 状态', `${run.result || '--'} · ${run.state || '--'}`),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-section-bar' },
+            h('span', { className: 'heluo-wb-cicd-section-title' }, '流水线构建过程'),
+            h('span', { className: 'heluo-wb-cicd-section-count' }, '演示步骤 · 6 个阶段'),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-block' },
+            steps.map((step, idx) => h(
+              'div',
+              { key: step.name, className: 'heluo-wb-cicd-stage-row', style: idx === 0 ? { borderTop: 'none' } : undefined },
+              h(
+                'span',
+                { className: `heluo-wb-cicd-stage-ico ${step.status === 'success' ? 'success' : step.status === 'failed' ? 'failed' : 'skipped'}` },
+                step.status === 'success' ? '✓' : step.status === 'failed' ? '✕' : '–',
+              ),
+              h('span', { className: 'heluo-wb-cicd-stage-name' }, step.name),
+              h('span', { className: 'heluo-wb-cicd-dur' }, step.dur),
+            )),
+          ),
+          causes.length > 0
+            ? h(
+              React.Fragment,
+              null,
+              h(
+                'div',
+                { className: 'heluo-wb-cicd-section-bar' },
+                h('span', { className: 'heluo-wb-cicd-section-title' }, '失败原因'),
+                h('span', { className: 'heluo-wb-cicd-section-count' }, 'foundFailureCauses'),
+              ),
+              h(
+                'div',
+                { className: 'heluo-wb-cicd-block' },
+                causes.map((cause, idx) => h(
+                  'div',
+                  { key: `${idx}-${cause}`, className: 'heluo-wb-cicd-muted', style: { color: 'var(--wb-red)' } },
+                  cause,
+                )),
+              ),
+            )
+            : null,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-actions' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-btn-sm primary',
+                'data-testid': 'wb-cicd-ci-analysis-btn',
+                onClick: () => stagePrompt(cicdBuildCiAnalysisPrompt(run), failed ? 'CI 构建失败排查' : 'CI 构建排查'),
+              },
+              failed ? '发起构建失败排查' : '发起构建排查',
+            ),
+            cicdPlatformButton('平台 ↗', run.triggerInfo?.url, 'wb-cicd-ci-platform'),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-note' },
+            '构建记录字段与失败原因来自企业 CI 平台只读接口（team/build/runs）；构建步骤为演示步骤（接口未返回节点级执行结果与日志），页面不展示合成日志。不提供重跑、终止、发布与回滚。',
+          ),
+        );
+      };
+
+      const renderCi = () => {
+        if (ciBuildKey) {
+          const selected = ciRuns.find((item) => cicdRunKey(item) === ciBuildKey);
+          if (selected) {
+            const extra = ciRunExtras[`${selected.lineId}:${selected.buildNum}`];
+            return renderCiBuildDetail(extra ? {
+              ...selected,
+              triggerInfo: extra.triggerInfo?.content ? extra.triggerInfo : selected.triggerInfo,
+              gitBranchName: extra.gitBranchName || selected.gitBranchName,
+              gitCommitId: extra.gitCommitId || selected.gitCommitId,
+            } : selected);
+          }
+        }
+        const teamRuns = ciRuns;
+        const systemMap = new Map();
+        const subMap = new Map();
+        teamRuns.forEach((item) => {
+          const info = cicdSystemInfo(item, systemDict);
+          if (info.key && (!systemMap.has(info.key) || (!systemMap.get(info.key).name && info.name))) {
+            systemMap.set(info.key, info);
+          }
+          if (item.subSystemId) subMap.set(item.subSystemId, item.subSystemCode || item.subSystemId);
+        });
+        const systemOptions = [['', '全部系统'], ...Array.from(systemMap.entries()).map(([key, info]) => [key, info.label])];
+        if (ciSystemCode && !systemMap.has(ciSystemCode)) {
+          systemOptions.push([ciSystemCode, cicdSystemLabel({ systemCode: ciSystemCode }, systemDict)]);
+        }
+        const subOptions = [['', '全部子系统'], ...Array.from(subMap.entries()).map(([id, label]) => [id, label])];
+        if (ciSubSystemId && !subMap.has(ciSubSystemId)) subOptions.push([ciSubSystemId, ciSubSystemId]);
+        const baseList = teamRuns
+          .filter((item) => (!ciSystemCode || cicdSystemInfo(item, systemDict).key === ciSystemCode)
+            && (!ciSubSystemId || item.subSystemId === ciSubSystemId))
+          .filter(myFollowMatch);
+        const counts = { all: baseList.length, success: 0, failed: 0, running: 0 };
+        baseList.forEach((item) => {
+          const st = cicdRunStatus(item);
+          if (counts[st] !== undefined) counts[st] += 1;
+        });
+        const shown = baseList
+          .filter((item) => ciStatus === 'all' || cicdRunStatus(item) === ciStatus)
+          .sort((a, b) => (b.startTimeMs || Number(b.startTime) || 0) - (a.startTimeMs || Number(a.startTime) || 0)
+            || (Number(b.buildNum) || 0) - (Number(a.buildNum) || 0));
+
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-query' },
+            h(
+              'div',
+              { className: 'heluo-wb-cicd-qline' },
+              cicdSelectPill({
+                label: '系统',
+                value: ciSystemCode,
+                options: systemOptions,
+                onChange: setCiSystemCode,
+                testId: 'wb-cicd-ci-system',
+              }),
+              cicdSelectPill({
+                label: '子系统',
+                value: ciSubSystemId,
+                options: subOptions,
+                onChange: setCiSubSystemId,
+                testId: 'wb-cicd-ci-subsystem',
+              }),
+              h(
+                'span',
+                { className: 'heluo-wb-cicd-pill', title: '构建记录按工作台顶栏所选分队范围筛选' },
+                h('span', { className: 'heluo-wb-cicd-pill-label' }, '分队'),
+                h('span', { className: 'heluo-wb-cicd-select', 'data-testid': 'wb-cicd-ci-team' }, activeTeam?.name || '全部分队'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'heluo-wb-cicd-reset',
+                  'data-testid': 'wb-cicd-ci-reset',
+                  onClick: () => {
+                    setCiSystemCode('');
+                    setCiSubSystemId('');
+                    setCiStatus('all');
+                    setCiBuildKey('');
+                  },
+                },
+                '重置',
+              ),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-filters' },
+            cicdChip('全部', counts.all, ciStatus === 'all', () => setCiStatus('all'), 'wb-cicd-ci-status-all'),
+            cicdChip('成功', counts.success, ciStatus === 'success', () => setCiStatus('success'), 'wb-cicd-ci-status-success'),
+            cicdChip('失败', counts.failed, ciStatus === 'failed', () => setCiStatus('failed'), 'wb-cicd-ci-status-failed'),
+            cicdChip('运行中', counts.running, ciStatus === 'running', () => setCiStatus('running'), 'wb-cicd-ci-status-running'),
+            renderMyFollowBar(),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-cicd-chip',
+                'data-testid': 'wb-cicd-ci-refresh',
+                onClick: () => {
+                  setCiPage(1);
+                  setCiRuns([]);
+                  setCiTotal(0);
+                  setCiBuildKey('');
+                  setCiRefresh((n) => n + 1);
+                },
+              },
+              '刷新',
+            ),
+          ),
+          ciError ? h('div', { className: 'heluo-wb-banner heluo-wb-banner-err', style: { margin: 0 } }, ciError) : null,
+          ciPartialErrors.length > 0
+            ? h('div', { className: 'heluo-wb-banner', style: { margin: 0 } }, `部分构建记录加载失败（${ciPartialErrors.length} 条），已展示其余结果`)
+            : null,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-section-bar' },
+            h('span', { className: 'heluo-wb-cicd-section-title' }, '构建历史记录'),
+            h(
+              'span',
+              { className: 'heluo-wb-cicd-section-count' },
+              `按构建时间倒序 · 已加载 ${ciRuns.length} / 共 ${ciTotal || ciRuns.length} 条`,
+            ),
+          ),
+          ciLoading && ciRuns.length === 0
+            ? h('div', { className: 'heluo-wb-cicd-empty', 'data-testid': 'wb-cicd-ci-loading' }, '正在加载 CI 构建记录...')
+            : (shown.length > 0
+              ? h(
+                'div',
+                { className: 'heluo-wb-cicd-cards', 'data-testid': 'wb-cicd-ci-cards' },
+                ...shown.map((run) => {
+                const st = cicdRunStatus(run);
+                const extraKey = `${run.lineId}:${run.buildNum}`;
+                const extra = ciRunExtras[extraKey];
+                const artifactLoaded = Object.prototype.hasOwnProperty.call(extra || {}, 'artifacts');
+                const artifacts = artifactLoaded
+                  ? (Array.isArray(extra?.artifacts) ? extra.artifacts : [])
+                  : (Array.isArray(run.artifacts) ? run.artifacts : []);
+                const artifactText = artifactLoaded
+                  ? (artifacts.length > 0
+                    ? artifacts.map((item) => `${item.name || '--'} · ${formatByteSize(item.size)}`).join('、')
+                    : '无制品')
+                  : (ciArtifactFailed[run.lineId] ? '查询失败' : '查询中…');
+                const triggerText = extra?.triggerInfo?.content || run.triggerInfo?.content || '--';
+                const branchText = extra?.gitBranchName || run.gitBranchName || '--';
+                const commitText = extra?.gitCommitId || run.gitCommitId || '--';
+                const pipelineTypeText = run.pipelineType || '--';
+                const commitFull = commitText && commitText !== '--' ? String(commitText) : '';
+                const commitShort = commitFull ? commitFull.slice(0, 7) : '--';
+                return h(
+                  'div',
+                  {
+                    key: `${run.lineId || ''}-${run.buildNum}`,
+                    className: 'heluo-wb-cicd-card',
+                    role: 'button',
+                    tabIndex: 0,
+                    'data-testid': `wb-cicd-run-${run.buildNum}`,
+                    onClick: () => setCiBuildKey(cicdRunKey(run)),
+                  },
+                  h(
+                    'div',
+                    { className: 'heluo-wb-cicd-row heluo-wb-cicd-row-between' },
+                    h(
+                      'div',
+                      { className: 'heluo-wb-cicd-row', style: { minWidth: 0, flex: 1 } },
+                      h('span', { className: 'heluo-wb-cicd-title' }, run.subSystemCode || '--'),
+                    ),
+                    h(
+                      'div',
+                      { className: 'heluo-wb-cicd-row', style: { minWidth: 0, flexShrink: 0, whiteSpace: 'nowrap' } },
+                      h('span', { className: 'heluo-wb-cicd-mono' }, `#${run.buildNum}`),
+                      h('span', { className: `heluo-wb-cicd-dot ${st}` }),
+                      h('span', { className: `heluo-wb-cicd-status ${st}` }, CICD_RUN_STATUS_TEXT[st] || st),
+                      h('span', { className: 'heluo-wb-cicd-dur' }, cicdFormatDuration(run.durationInMillis)),
+                    ),
+                  ),
+                  h(
+                    'div',
+                    { className: 'heluo-wb-cicd-meta' },
+                    h('span', null, `${cicdFormatDateTime(run.startTime)} · ${triggerText}`),
+                    h('span', { className: 'heluo-wb-cicd-sep' }, '·'),
+                    h('span', { className: 'heluo-wb-cicd-pill', title: pipelineTypeText }, pipelineTypeText),
+                    h('span', { className: 'heluo-wb-cicd-pill heluo-wb-cicd-branch', title: branchText }, branchText),
+                    h('span', { className: 'heluo-wb-cicd-commit', title: commitFull || undefined }, commitShort),
+                  ),
+                  h(
+                    'div',
+                    { className: 'heluo-wb-cicd-muted', style: { color: 'var(--wb-blue)' } },
+                    `制品 ${artifactText}`,
+                  ),
+                );
+                }),
+              )
+              : h('div', { className: 'heluo-wb-cicd-empty' }, '当前筛选下没有构建记录')),
+          ciRuns.length < ciTotal
+            ? h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-cicd-more',
+                'data-testid': 'wb-cicd-ci-more',
+                disabled: ciLoading,
+                onClick: loadMoreCi,
+              },
+              ciLoading
+                ? '正在加载...'
+                : `继续加载（还有 ${Math.max(0, ciTotal - ciRuns.length)} 条）`,
+            )
+            : null,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-note' },
+            '只读视图：按顶栏分队范围经构建历史接口（team/build/runs）取数，跨流水线按构建时间倒序排列，下拉到底部自动分页加载；点击任意构建记录查看该次运行的字段、演示步骤与失败原因。不提供重跑、终止、发布与回滚操作。',
+          ),
+        );
+      };
+
+      const renderCd = () => h(
+        React.Fragment,
+        null,
+        h(
+          'div',
+          { className: 'heluo-wb-cicd-note', 'data-testid': 'wb-cicd-cd-placeholder' },
+          'CD 持续交付页签为脱敏占位演示：当前版本仅提供 CD 流水线构建记录查询工具（forge_workbench_cd_pipeline_records），节点与日志暂不接真实数据，页面不展示合成日志。',
+        ),
+        h(
+          'div',
+          { className: 'heluo-wb-cicd-note' },
+          '只读视图：不提供重跑、终止、发布与回滚操作；所有写操作须由用户确认后交给 AI 执行。',
+        ),
+      );
+
+      const renderReleaseDetail = () => {
+        const backButton = h(
+          'button',
+          {
+            type: 'button',
+            className: 'heluo-wb-cicd-back',
+            'data-testid': 'wb-cicd-release-back',
+            onClick: () => {
+              setRelDetailId('');
+              setRelDetail(null);
+              setRelDetailHint(null);
+            },
+          },
+          '← 返回',
+        );
+        if (relDetailLoading) {
+          return h(
+            React.Fragment,
+            null,
+            h('div', { className: 'heluo-wb-cicd-detail-head' }, backButton, h('span', { className: 'heluo-wb-cicd-detail-title' }, cicdShortId(relDetailId))),
+            h('div', { className: 'heluo-wb-cicd-empty', 'data-testid': 'wb-cicd-release-detail-loading' }, '正在加载测试发版详情...'),
+          );
+        }
+        if (relDetailError) {
+          return h(
+            React.Fragment,
+            null,
+            h('div', { className: 'heluo-wb-cicd-detail-head' }, backButton, h('span', { className: 'heluo-wb-cicd-detail-title' }, cicdShortId(relDetailId))),
+            h('div', { className: 'heluo-wb-banner heluo-wb-banner-err', style: { margin: 0 } }, relDetailError),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-btn-sm',
+                'data-testid': 'wb-cicd-release-detail-retry',
+                onClick: () => setRelDetailTick((n) => n + 1),
+              },
+              '重试',
+            ),
+          );
+        }
+        if (!relDetail) {
+          return h(
+            React.Fragment,
+            null,
+            h('div', { className: 'heluo-wb-cicd-detail-head' }, backButton, h('span', { className: 'heluo-wb-cicd-detail-title' }, cicdShortId(relDetailId))),
+            h('div', { className: 'heluo-wb-cicd-empty' }, '未查询到对应的测试发版记录'),
+          );
+        }
+        const record = {
+          ...relDetail,
+          releaseTypeId: relDetail.releaseTypeId || relDetailHint?.releaseTypeId || '',
+        };
+        const st = cicdReleaseStatusKey(record);
+        const flowParams = record.flowParams && typeof record.flowParams === 'object' ? record.flowParams : {};
+        const flowKeys = Object.keys(flowParams);
+        const buildParams = Array.isArray(record.buildParams) ? record.buildParams : [];
+        const buildNum = record.buildNum;
+        const fallback = record.fallback && typeof record.fallback === 'object' ? record.fallback : {};
+        const buildEnv = cicdParamValue(buildParams, 'deployEnv');
+        const buildBranch = cicdParamValue(buildParams, 'branchName');
+        const buildModule = cicdParamValue(buildParams, 'moduleName');
+        const content = record.releaseContent && typeof record.releaseContent === 'object' ? record.releaseContent : {};
+        const fns = Array.isArray(content.functionContents) ? content.functionContents : [];
+        const defects = Array.isArray(content.defectRepairs) ? content.defectRepairs : [];
+        const changeRows = [];
+        fns.forEach((fn) => {
+          const changes = Array.isArray(fn.systemChanges) ? fn.systemChanges : [];
+          changes.forEach((change) => changeRows.push(change));
+        });
+        const contentTitle = fns.length > 0
+          ? fns.map((fn) => fn.releaseName || fn.releaseNum || '未命名发布').join(' / ')
+          : '无发布内容';
+
+        const flowBox = h(
+          'div',
+          { className: 'heluo-wb-cicd-block' },
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-row heluo-wb-cicd-row-between' },
+            h('span', { className: 'heluo-wb-cicd-section-title' }, '流程归档参数（申请侧）'),
+            h('span', { className: 'heluo-wb-cicd-section-count' }, 'FDOP1701 flowData.params'),
+          ),
+          flowKeys.length > 0
+            ? cicdParamGrid(flowParams)
+            : h(
+              React.Fragment,
+              null,
+              h('div', { className: 'heluo-wb-cicd-muted' }, 'flowData.params 为空对象 {}，改以 deploy 记录字段 + 流水线构建参数反推。'),
+              h(
+                'div',
+                { className: 'heluo-wb-cicd-fallback' },
+                `回退口径：deployEnv=${record.deployEnv || '未知'} · branch=${record.codeSub || '未知'} · module=${fallback.module || buildModule || '未知'}`,
+              ),
+            ),
+        );
+
+        let buildBody;
+        if (!buildNum) {
+          buildBody = h('div', { className: 'heluo-wb-cicd-muted' }, 'validateNumber 未返回构建号，暂无构建侧参数可互证。');
+        } else if (buildParams.length === 0) {
+          buildBody = h(
+            'div',
+            { className: 'heluo-wb-cicd-muted' },
+            `validateNumber 命中 #${buildNum}，但未定位到 getParams 对应流水线，暂无构建侧参数可互证。`,
+          );
+        } else {
+          buildBody = h(
+            React.Fragment,
+            null,
+            cicdParamGrid(buildParams),
+            h(
+              'div',
+              { className: 'heluo-wb-cicd-muted' },
+              `注：构建侧 deployEnv=${buildEnv || '未知'}、branchName=${buildBranch || '未知'} 为 CI 构建 job 入参，与申请侧 deployEnv / branch 口径不同。`,
+            ),
+          );
+        }
+        const buildBox = h(
+          'div',
+          { className: 'heluo-wb-cicd-block' },
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-row heluo-wb-cicd-row-between' },
+            h('span', { className: 'heluo-wb-cicd-section-title' }, '流水线构建参数（构建侧互证）'),
+            h('span', { className: 'heluo-wb-cicd-section-count' }, buildNum ? `getParams · #${buildNum}` : 'getParams'),
+          ),
+          buildBody,
+        );
+
+        const contentRows = changeRows.map((change, idx) => h(
+          'div',
+          { key: `change-${idx}`, className: 'heluo-wb-cicd-change' },
+          h('span', { className: 'heluo-wb-cicd-change-code' }, change.code || '--'),
+          h('span', { style: { flex: 1 } }, change.summary || '--'),
+          change.storyCode ? h('span', { className: 'heluo-wb-cicd-change-story' }, change.storyCode) : null,
+        )).concat(defects.map((defect, idx) => h(
+          'div',
+          { key: `defect-${idx}`, className: 'heluo-wb-cicd-change' },
+          h('span', { className: 'heluo-wb-cicd-change-code', style: { color: 'var(--wb-red)' } }, defect.defectNum || '--'),
+          h('span', { style: { flex: 1 } }, defect.defectName || '--'),
+          defect.storyCode ? h('span', { className: 'heluo-wb-cicd-change-story' }, defect.storyCode) : null,
+        )));
+
+        const contentBox = h(
+          'div',
+          { className: 'heluo-wb-cicd-block' },
+          h('div', { className: 'heluo-wb-cicd-title' }, contentTitle),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-row' },
+            h('span', { className: 'heluo-wb-tag heluo-wb-tag-blue' }, cicdReleaseContentTypeName(record)),
+            h('span', { className: 'heluo-wb-tag heluo-wb-tag-gray' }, `系统变更 ${changeRows.length}`),
+            h('span', { className: 'heluo-wb-tag heluo-wb-tag-gray' }, `缺陷修复 ${defects.length}`),
+          ),
+          contentRows.length > 0
+            ? contentRows
+            : h('div', { className: 'heluo-wb-cicd-empty' }, '发布内容为空（ReleaseDeployContentInfo.functionContents 与 defectRepairs 均未返回条目）'),
+        );
+
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-detail-head' },
+            backButton,
+            h('span', { className: 'heluo-wb-cicd-detail-title', 'data-testid': 'wb-cicd-release-detail-title' }, cicdShortId(record.applyId)),
+            h('span', { className: `heluo-wb-cicd-dot ${st}` }),
+            h('span', { className: `heluo-wb-cicd-status ${st}` }, record.deployStatus || '--'),
+            h('span', { className: 'heluo-wb-cicd-detail-platform' }, CICD_PLATFORM_NAMES.release),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-field-grid', 'data-testid': 'wb-cicd-release-detail-fields' },
+            cicdFieldNode('子系统', record.subSystemCode),
+            cicdFieldNode('系统名称', record.systemName),
+            cicdFieldNode('子系统名称', record.subSystemName),
+            cicdFieldNode('部署环境', record.deployEnv),
+            cicdFieldNode('发版类型', cicdDeployTypeDetail(record.deployType)),
+            cicdFieldNode('部署类型', cicdDeployModeLabel(record.releaseTypeId)),
+            cicdFieldNode('部署版本', record.deployVersion || '待打包生成'),
+            cicdFieldNode('代码库分支', record.codeSub),
+            cicdFieldNode('代码仓库', record.codeBase),
+            cicdFieldNode('申请人', `${record.userName || '--'}（${record.applyUser || '--'}）`),
+            cicdFieldNode('申请时间', record.applyTime),
+            cicdFieldNode('计划上线日期', record.planDate),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-section-bar' },
+            h('span', { className: 'heluo-wb-cicd-section-title' }, '触发参数（反推）'),
+            h('span', { className: 'heluo-wb-cicd-section-count' }, buildNum ? `构建 #${buildNum}` : '无构建号'),
+          ),
+          flowBox,
+          buildBox,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-section-bar' },
+            h('span', { className: 'heluo-wb-cicd-section-title' }, '发布内容'),
+            h('span', { className: 'heluo-wb-cicd-section-count' }, 'ReleaseDeployContentInfo'),
+          ),
+          contentBox,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-actions' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-btn-sm',
+                'data-testid': 'wb-cicd-release-explain-btn',
+                onClick: () => stagePrompt(cicdBuildReleaseExplainPrompt(record), '测试发版参数解释'),
+              },
+              '解释触发参数',
+            ),
+            cicdPlatformButton('平台 ↗', cicdReleasePlatformUrl(record.applyId), 'wb-cicd-release-platform'),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-note' },
+            '详情页单号展示 applyId 前 8 位；触发参数由 FDOP1701 流程归档 params 与流水线构建参数（validateNumber → getParams）反推互证；「解释触发参数」只填入对话草稿箱，不自动发送；「带入新发版草稿」已置于列表卡片上；发起测试发版写接口须经你确认后由 AI 执行，工作台不直接提交。',
+          ),
+        );
+      };
+
+      const renderRelease = () => {
+        if (relDetailId) return renderReleaseDetail();
+        const items = Array.isArray(releaseData.items) ? releaseData.items : [];
+        const facets = releaseFacets && typeof releaseFacets === 'object' ? releaseFacets : { systems: [], subsystems: [], envs: [] };
+        const systemOptions = [['', '全部系统'], ...(facets.systems || []).map((item) => [item.id, cicdSystemLabel(item, systemDict)])];
+        if (relFilter.systemId && !systemOptions.some(([v]) => v === relFilter.systemId)) {
+          systemOptions.push([relFilter.systemId, cicdSystemLabel({ systemId: relFilter.systemId }, systemDict)]);
+        }
+        const subOptions = [['', '全部子系统'], ...(facets.subsystems || []).map((item) => [
+          item.id,
+          item.name || item.code || `未知子系统(${String(item.id || '').slice(0, 8)})`,
+        ])];
+        if (relFilter.subSystemId && !subOptions.some(([v]) => v === relFilter.subSystemId)) {
+          subOptions.push([relFilter.subSystemId, relFilter.subSystemId]);
+        }
+        const envOptions = [['', '全部环境'], ...(facets.envs || []).map((item) => [item.id, item.label])];
+        if (releaseDeployEnv && !envOptions.some(([v]) => v === releaseDeployEnv)) {
+          envOptions.push([releaseDeployEnv, releaseDeployEnv]);
+        }
+
+        // 状态统计完全基于当前筛选下已加载的列表内容
+        const followedItems = items.filter(myFollowMatch);
+        const statusCounts = { all: followedItems.length, success: 0, running: 0, failed: 0 };
+        followedItems.forEach((record) => {
+          const key = cicdReleaseStatusKey(record);
+          if (statusCounts[key] !== undefined) statusCounts[key] += 1;
+        });
+        const shown = followedItems.filter((record) => releaseStatus === 'all' || cicdReleaseStatusKey(record) === releaseStatus);
+        const hasMore = items.length < releaseData.total;
+
+        const updateFilter = (key, value) => {
+          setReleasePage(1);
+          setReleaseData({ items: [], total: 0 });
+          setRelFilter((prev) => ({ ...prev, [key]: value }));
+        };
+        const resetReleaseQuery = () => {
+          setRelFilter({
+            systemId: '',
+            subSystemId: '',
+            applyDateFrom: cicdLocalDate(-1),
+            applyDateTo: cicdLocalDate(0),
+          });
+          setReleaseDeployEnv('');
+          setReleaseStatus('all');
+          setReleasePage(1);
+          setReleaseData({ items: [], total: 0 });
+        };
+
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-query' },
+            h(
+              'div',
+              { className: 'heluo-wb-cicd-qline' },
+              cicdSelectPill({
+                label: '系统',
+                value: relFilter.systemId,
+                options: systemOptions,
+                onChange: (v) => updateFilter('systemId', v),
+                testId: 'wb-cicd-rel-system',
+              }),
+              cicdSelectPill({
+                label: '子系统',
+                value: relFilter.subSystemId,
+                options: subOptions,
+                onChange: (v) => updateFilter('subSystemId', v),
+                testId: 'wb-cicd-rel-subsystem',
+              }),
+              cicdSelectPill({
+                label: '部署环境',
+                value: releaseDeployEnv,
+                options: envOptions,
+                onChange: (v) => {
+                  setReleasePage(1);
+                  setReleaseData({ items: [], total: 0 });
+                  setReleaseDeployEnv(v);
+                },
+                testId: 'wb-cicd-rel-env',
+              }),
+            ),
+            h(
+              'div',
+              { className: 'heluo-wb-cicd-qline' },
+              h(
+                'span',
+                { className: `heluo-wb-cicd-pill${(relFilter.applyDateFrom || relFilter.applyDateTo) ? ' on' : ''} date-range` },
+                h('span', { className: 'heluo-wb-cicd-pill-label' }, '申请日期'),
+                h('input', {
+                  type: 'date',
+                  className: 'heluo-wb-cicd-date-input',
+                  value: relFilter.applyDateFrom,
+                  'data-testid': 'wb-cicd-apply-date-from',
+                  onChange: (e) => updateFilter('applyDateFrom', e.target.value),
+                }),
+                h('span', { className: 'heluo-wb-cicd-date-sep' }, '~'),
+                h('input', {
+                  type: 'date',
+                  className: 'heluo-wb-cicd-date-input',
+                  value: relFilter.applyDateTo,
+                  'data-testid': 'wb-cicd-apply-date-to',
+                  onChange: (e) => updateFilter('applyDateTo', e.target.value),
+                }),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'heluo-wb-cicd-reset',
+                  'data-testid': 'wb-cicd-rel-reset',
+                  onClick: resetReleaseQuery,
+                },
+                '重置',
+              ),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-filters' },
+            cicdChip('全部', statusCounts.all, releaseStatus === 'all', () => setReleaseStatus('all'), 'wb-cicd-rel-status-all'),
+            cicdChip('部署成功', statusCounts.success, releaseStatus === 'success', () => setReleaseStatus('success'), 'wb-cicd-rel-status-success'),
+            cicdChip('进行中', statusCounts.running, releaseStatus === 'running', () => setReleaseStatus('running'), 'wb-cicd-rel-status-running'),
+            cicdChip('部署失败', statusCounts.failed, releaseStatus === 'failed', () => setReleaseStatus('failed'), 'wb-cicd-rel-status-failed'),
+            renderMyFollowBar(),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-cicd-chip',
+                'data-testid': 'wb-cicd-rel-refresh',
+                onClick: () => {
+                  setReleasePage(1);
+                  setReleaseData({ items: [], total: 0 });
+                  setReleaseRefresh((n) => n + 1);
+                },
+              },
+              '刷新',
+            ),
+          ),
+          releaseError ? h('div', { className: 'heluo-wb-banner heluo-wb-banner-err', style: { margin: 0 } }, releaseError) : null,
+          releaseLoading && items.length === 0
+            ? h('div', { className: 'heluo-wb-cicd-empty', 'data-testid': 'wb-cicd-release-loading' }, '正在加载测试发版记录...')
+            : (shown.length > 0
+              ? h(
+                'div',
+                { className: 'heluo-wb-cicd-cards', 'data-testid': 'wb-cicd-release-cards' },
+                ...shown.map((record) => {
+                const st = cicdReleaseStatusKey(record);
+                return h(
+                  'div',
+                  {
+                    key: record.applyId,
+                    className: 'heluo-wb-cicd-card',
+                    role: 'button',
+                    tabIndex: 0,
+                    'data-testid': `wb-cicd-release-card-${record.applyId}`,
+                    onClick: () => {
+                      setRelDetailHint(record);
+                      setRelDetailId(record.applyId);
+                    },
+                  },
+                  h(
+                    'div',
+                    { className: 'heluo-wb-cicd-row heluo-wb-cicd-row-between' },
+                    h('span', { className: 'heluo-wb-cicd-mono' }, record.subSystemCode || '--'),
+                    h(
+                      'div',
+                      { className: 'heluo-wb-cicd-row' },
+                      h('span', { className: `heluo-wb-cicd-dot ${st}` }),
+                      h('span', { className: `heluo-wb-cicd-status ${st}` }, record.deployStatus || '--'),
+                    ),
+                  ),
+                  h(
+                    'div',
+                    { className: 'heluo-wb-cicd-row' },
+                    h('span', { className: 'heluo-wb-tag heluo-wb-tag-gray' }, record.deployEnv || '--'),
+                    h('span', { className: 'heluo-wb-tag heluo-wb-tag-blue' }, cicdDeployTypeLabel(record.deployType)),
+                    h('span', { className: 'heluo-wb-tag heluo-wb-tag-gray' }, cicdDeployModeLabel(record.releaseTypeId)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'heluo-wb-cicd-muted' },
+                    `${record.applyTime || '--'} · 申请人 ${record.userName || '--'}`,
+                  ),
+                  h(
+                    'div',
+                    { className: 'heluo-wb-cicd-row' },
+                    h('span', { className: 'heluo-wb-cicd-label' }, '代码库分支'),
+                    h('span', { className: 'heluo-wb-cicd-mono' }, record.codeSub || '--'),
+                  ),
+                  h(
+                    'div',
+                    { className: 'heluo-wb-cicd-row heluo-wb-cicd-row-between' },
+                    h('span', { className: 'heluo-wb-cicd-muted' }, `排期编号 ${cicdReleaseScheduleNo(record)} · 计划上线日期 ${record.planDate || '--'}`),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'heluo-wb-btn-sm primary heluo-wb-cicd-card-draft',
+                        'data-testid': 'wb-cicd-release-draft-btn',
+                        onClick: (event) => {
+                          if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+                          setDraftRecord(record);
+                        },
+                      },
+                      '带入新发版草稿',
+                    ),
+                  ),
+                );
+                }),
+              )
+              : (releaseLoading ? null : h('div', { className: 'heluo-wb-cicd-empty' }, '当前筛选下没有测试发版记录'))),
+          hasMore
+            ? h(
+              'button',
+              {
+                type: 'button',
+                className: 'heluo-wb-cicd-more',
+                'data-testid': 'wb-cicd-release-more',
+                disabled: releaseLoading,
+                onClick: loadMoreRelease,
+              },
+              releaseLoading ? '正在加载更多...' : `继续加载（还有 ${releaseData.total - items.length} 条）`,
+            )
+            : (items.length > 0 ? h('div', { className: 'heluo-wb-cicd-muted', style: { textAlign: 'center' } }, `已显示全部 ${items.length} 条`) : null),
+          h(
+            'div',
+            { className: 'heluo-wb-cicd-note' },
+            '只读视图：点击任意发版记录查看详情、发布内容与触发参数反推；每张卡片上的「带入新发版草稿」打开参数提交弹框，点击「提交」后由 AI 校验差异并调用后端 DOP 发版接口；下拉到底部自动分页加载。不提供重跑、终止、发布与回滚操作。',
+          ),
+        );
+      };
+
+      return h(
+        React.Fragment,
+        null,
+        h(
+          'div',
+          { className: 'heluo-wb-cicd-sub', 'data-testid': 'wb-cicd-domain', ref: rootRef },
+          renderSubTabs(),
+          subTab === 'ci' ? renderCi() : (subTab === 'cd' ? renderCd() : renderRelease()),
+        ),
+        draftRecord
+          ? h(ReleaseDraftModal, {
+            record: draftRecord,
+            onClose: () => setDraftRecord(null),
+            onNotify: notify,
+          })
+          : null,
+        myFollowEditorOpen
+          ? h(MyFollowEditor, {
+            options: myFollowSystemOptions(),
+            subSystemsFor: myFollowSubSystems,
+            draft: myFollowDraft,
+            onChange: setMyFollowDraft,
+            onCancel: () => {
+              setMyFollowEditorOpen(false);
+              setMyFollowDraft([]);
+            },
+            onSave: () => {
+              setMyFollows((myFollowDraft || []).filter((item) => item.system && item.subSystem));
+              setMyFollowEditorOpen(false);
+              setMyFollowDraft([]);
+              setCiPage(1);
+              setReleasePage(1);
+              setReleaseData({ items: [], total: 0 });
+            },
+          })
+          : null,
+      );
+    }
+
     const DOMAIN_VIEW_RENDERERS = {
       requirement(ctx) {
         if (ctx.storySplitTarget) {
@@ -15268,6 +17553,14 @@ ${CFG_CSS}`;
           onLoadingChange: ctx.setDomainLoading,
           onDeliverDraft: ctx.handleDeliverDraftDirect,
           brandLabels: ctx.brandLabels,
+        });
+      },
+      cicd(ctx) {
+        return h(CicdDomain, {
+          key: String(ctx.activeTeam?.id ?? ''),
+          activeTeam: ctx.activeTeam,
+          onStagePrompt: ctx.onStagePrompt,
+          onNotify: ctx.onNotify,
         });
       },
     };
@@ -16582,8 +18875,8 @@ ${CFG_CSS}`;
         rolePreset: 'req_mgr',
         visibleBoards: ['requirement', 'implementation', 'project'],
         boardOrder: ['requirement', 'implementation', 'project'],
-        visibleDomains: ['requirement', 'dev', 'delivery', 'insight'],
-        domainOrder: ['requirement', 'project', 'dev', 'test', 'delivery', 'insight'],
+        visibleDomains: ['requirement', 'cicd', 'dev', 'delivery', 'insight'],
+        domainOrder: ['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight'],
       };
 
       const hostServices = typeof getHostServices === 'function' ? getHostServices() : {};
@@ -16694,6 +18987,24 @@ ${CFG_CSS}`;
           setStartingChangeId('');
         }
       };
+
+      const handleStagePrompt = useCallback((promptText, title = '交付提示词') => {
+        const text = String(promptText ?? '');
+        if (!text) return { ok: false };
+        if (draftBridge.canWriteDraft) {
+          const out = draftBridge.writeDraft(text, 'replace');
+          if (out.ok) {
+            setNotice(`已带入草稿箱：${title}（未自动发送）`);
+            return out;
+          }
+        }
+        setPendingLocalFiles([]);
+        setPendingPrompt({
+          prompt: text,
+          meta: { title, sourceSummary: title },
+        });
+        return { ok: true, pending: true };
+      }, [draftBridge]);
 
       const handleDeliverDraftDirect = async (result, rawLocalFiles = [], options = {}) => {
         const fileList = Array.isArray(rawLocalFiles) ? rawLocalFiles : [];
@@ -17147,6 +19458,8 @@ ${CFG_CSS}`;
                     teams: bootstrap?.profile?.teams ?? [],
                     brandLabels,
                     loading,
+                    onStagePrompt: handleStagePrompt,
+                    onNotify: setNotice,
                     t,
                   })
                   : renderPhase2Placeholder(t, effectiveDomainMeta),

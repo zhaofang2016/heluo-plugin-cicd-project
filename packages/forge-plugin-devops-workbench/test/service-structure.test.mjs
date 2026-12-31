@@ -161,6 +161,10 @@ test('包对外 exports 完整性与一期公开工具/提示词/前端注册契
     'forge_workbench_req_items_read',
     'forge_workbench_storygen_sync',
     'forge_workbench_todo_summary',
+    'forge_workbench_test_release_query',
+    'forge_workbench_release_reverse_params',
+    'forge_workbench_ci_pipeline_records',
+    'forge_workbench_cd_pipeline_records',
   ]);
 
   // 常驻上下文 FinOps 守卫（CORP-DSH-ENG-006 / 007）：清单与运行期同源、无内部路径泄漏、无中文 UI 按钮词条、总预算受控

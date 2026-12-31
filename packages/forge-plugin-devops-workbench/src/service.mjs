@@ -9,6 +9,7 @@
 import { createCliBridge } from './shared/cli-bridge.mjs';
 import { ERROR_CODES, WorkbenchError } from './shared/errors.mjs';
 import { createSessionRuntime } from './shared/session-runtime.mjs';
+import { createCicdDomain } from './domains/cicd/service.mjs';
 import { createDeliveryDomain } from './domains/delivery/service.mjs';
 import { createDevDomain } from './domains/dev/service.mjs';
 import { createOverviewDomain } from './domains/overview/service.mjs';
@@ -37,6 +38,7 @@ export function createWorkbenchService(options = {}) {
   const overview = createOverviewDomain({ runtime, logger: options.logger });
   const requirement = createRequirementDomain({ runtime, cliBridge, logger: options.logger });
   const dev = createDevDomain({ runtime, logger: options.logger });
+  const cicd = createCicdDomain({ runtime, logger: options.logger });
   const delivery = createDeliveryDomain({ runtime, logger: options.logger });
   const domainServices = Object.freeze({ requirement });
 
@@ -78,6 +80,13 @@ export function createWorkbenchService(options = {}) {
     getDevStories: dev.getDevStories,
     getDevStoryChanges: dev.getDevStoryChanges,
     getDevChangeDetail: dev.getDevChangeDetail,
+    listCicdSystems: cicd.listSystems,
+    queryTestReleases: cicd.queryTestReleases,
+    getTestReleaseDetail: cicd.getTestReleaseDetail,
+    reverseTestReleaseParams: cicd.reverseTestReleaseParams,
+    submitTestRelease: cicd.submitTestRelease,
+    queryPipelineRecords: cicd.queryPipelineRecords,
+    queryPipelineRunExtras: cicd.queryPipelineRunExtras,
     getDeliveryOptions: delivery.getDeliveryOptions,
     getDeliverySubSystems: delivery.getDeliverySubSystems,
     getDeliveryGroups: delivery.getDeliveryGroups,

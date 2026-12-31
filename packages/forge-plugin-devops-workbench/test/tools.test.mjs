@@ -72,7 +72,7 @@ function parseToolJson(result) {
   return JSON.parse(txt);
 }
 
-test('workbench registers 12 read-only, inspect, render & delivery tools via ctx.tools and queries external mock server end-to-end', async (t) => {
+test('workbench registers 18 read-only, inspect, render & delivery tools via ctx.tools and queries external mock server end-to-end', async (t) => {
   const { workspaceDir } = useIsolatedConfigPath(t);
   const baseUrl = await startMockServer(t);
   const registered = new Map();
@@ -120,7 +120,7 @@ test('workbench registers 12 read-only, inspect, render & delivery tools via ctx
   });
 
   assert.deepEqual(service.toolNames(), [...WORKBENCH_TOOLS]);
-  assert.equal(registered.size, 14);
+  assert.equal(registered.size, 18);
   assert.equal(registered.has('forge_workbench_template_fetch'), false, '老单步工具 template_fetch 已从常驻模型工具下线');
   assert.equal(registered.has('forge_workbench_doc_render'), false, '老单步工具 doc_render 已从常驻模型工具下线');
   assert.equal(registered.has('forge_workbench_doc_deliver'), false, '老单步工具 doc_deliver 已从常驻模型工具下线');
@@ -586,7 +586,7 @@ test('apply survives strict Cordis proxy throwing on uninjected properties and b
     }
   }
 
-  assert.equal(registeredTools.size, 14);
+  assert.equal(registeredTools.size, 18);
   assert.equal(registeredSkillProviders.length, 1);
   const asyncListed = await registeredSkillProviders[0].list();
   assert.equal(asyncListed[0].name, 'dop-req-docgen');

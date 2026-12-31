@@ -6,12 +6,14 @@
  *   2. 绝大多数为只读工具；极少数受控写工具（如 OA 审批提交）必须强制校验显式人工确认门禁（`confirmed: true`），
  *      零 `@deepseek-ai/*` 源码导入，失败返回脱敏可控错误信封。
  */
+import { buildCicdTools, CICD_TOOL_NAMES } from './domains/cicd/tools.mjs';
 import { buildOverviewTools, OVERVIEW_TOOL_NAMES } from './domains/overview/tools.mjs';
 import { buildRequirementTools, REQUIREMENT_TOOL_NAMES } from './domains/requirement/tools.mjs';
 
 export const WORKBENCH_TOOLS = Object.freeze([
   ...REQUIREMENT_TOOL_NAMES,
   ...OVERVIEW_TOOL_NAMES,
+  ...CICD_TOOL_NAMES,
 ]);
 
 /**
@@ -23,5 +25,6 @@ export function buildWorkbenchTools(service) {
   return [
     ...buildRequirementTools(service),
     ...buildOverviewTools(service),
+    ...buildCicdTools(service),
   ];
 }

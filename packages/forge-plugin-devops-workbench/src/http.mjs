@@ -10,6 +10,7 @@
 import { Buffer } from 'node:buffer';
 import { connectionRejection } from '@heluo/forge-enterprise-bundle/connection-admission';
 import { ERROR_CODES, WorkbenchError, toErrorEnvelope } from './shared/errors.mjs';
+import { createCicdRoutes } from './domains/cicd/routes.mjs';
 import { createDeliveryRoutes } from './domains/delivery/routes.mjs';
 import { createDevRoutes } from './domains/dev/routes.mjs';
 import { createOverviewRoutes } from './domains/overview/routes.mjs';
@@ -283,6 +284,7 @@ export function createWorkbenchHttpApi(service, options = {}) {
     ...buildCoreRoutes(service),
     ...createOverviewRoutes(service, helpers),
     ...createRequirementRoutes(service, helpers),
+    ...createCicdRoutes(service, helpers),
     ...createDevRoutes(service, helpers),
     ...createDeliveryRoutes(service, helpers),
   ];

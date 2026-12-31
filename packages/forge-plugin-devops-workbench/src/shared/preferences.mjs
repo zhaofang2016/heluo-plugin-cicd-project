@@ -8,8 +8,8 @@
 import { ERROR_CODES, WorkbenchError } from './errors.mjs';
 
 export const BOARD_KEYS = Object.freeze(['requirement', 'implementation', 'project']);
-export const DOMAIN_KEYS = Object.freeze(['requirement', 'project', 'dev', 'test', 'delivery', 'insight']);
-export const DEFAULT_VISIBLE_DOMAINS = Object.freeze(['requirement', 'dev', 'delivery', 'insight']);
+export const DOMAIN_KEYS = Object.freeze(['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight']);
+export const DEFAULT_VISIBLE_DOMAINS = Object.freeze(['requirement', 'cicd', 'dev', 'delivery', 'insight']);
 export const LEGACY_DOMAIN_ALIASES = Object.freeze({
   efficiency: 'insight',
 });
@@ -19,25 +19,25 @@ export const ROLE_PRESETS = Object.freeze({
     visibleBoards: ['requirement', 'project'],
     boardOrder: ['requirement', 'project', 'implementation'],
     visibleDomains: [...DEFAULT_VISIBLE_DOMAINS],
-    domainOrder: ['requirement', 'project', 'test', 'dev', 'delivery', 'insight'],
+    domainOrder: ['requirement', 'cicd', 'project', 'test', 'dev', 'delivery', 'insight'],
   }),
   req_mgr: Object.freeze({
     visibleBoards: ['requirement', 'implementation', 'project'],
     boardOrder: ['requirement', 'implementation', 'project'],
     visibleDomains: [...DEFAULT_VISIBLE_DOMAINS],
-    domainOrder: ['requirement', 'project', 'dev', 'test', 'delivery', 'insight'],
+    domainOrder: ['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight'],
   }),
   dev_owner: Object.freeze({
     visibleBoards: ['implementation', 'requirement', 'project'],
     boardOrder: ['implementation', 'requirement', 'project'],
     visibleDomains: [...DEFAULT_VISIBLE_DOMAINS],
-    domainOrder: ['requirement', 'dev', 'delivery', 'test', 'project', 'insight'],
+    domainOrder: ['requirement', 'cicd', 'dev', 'delivery', 'test', 'project', 'insight'],
   }),
   tech_lead: Object.freeze({
     visibleBoards: ['project', 'implementation', 'requirement'],
     boardOrder: ['project', 'implementation', 'requirement'],
     visibleDomains: [...DEFAULT_VISIBLE_DOMAINS],
-    domainOrder: ['requirement', 'project', 'dev', 'delivery', 'insight', 'test'],
+    domainOrder: ['requirement', 'cicd', 'project', 'dev', 'delivery', 'insight', 'test'],
   }),
   custom: null,
 });
@@ -49,7 +49,7 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   visibleBoards: Object.freeze(['requirement', 'implementation', 'project']),
   boardOrder: Object.freeze(['requirement', 'implementation', 'project']),
   visibleDomains: DEFAULT_VISIBLE_DOMAINS,
-  domainOrder: Object.freeze(['requirement', 'project', 'dev', 'test', 'delivery', 'insight']),
+  domainOrder: Object.freeze(['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight']),
   activeTeamId: '',
 });
 

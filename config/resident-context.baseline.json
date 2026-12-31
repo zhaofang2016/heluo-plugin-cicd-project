@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "estimatorVersion": "weighted-v1",
-  "generatedAt": "2026-12-30T03:22:00.193Z",
+  "generatedAt": "2026-12-31T01:08:56.066Z",
   "pendingMigrationPackages": [],
   "toolPackages": {
     "forge-core-policy": {
@@ -40,8 +40,8 @@
       ]
     },
     "forge-plugin-devops-workbench": {
-      "totalTokens": 3426,
-      "manifestHash": "12be1b5fbf974018a4dbdefbb4b84a2e1c6e4fc7c43ffcc6d04300276e3ca84e",
+      "totalTokens": 3989,
+      "manifestHash": "832dbe580e865165c12e562c5a372164d36215de520433bec4ec46710cb753ef",
       "items": [
         {
           "id": "forge_workbench_requirement_read",
@@ -126,6 +126,30 @@
           "tokens": 128,
           "schemaHash": "73d54f9e623480cfea646b392009cd4ff2d341caaea83922742f6a30745f2d90",
           "sourceFile": "packages/forge-plugin-devops-workbench/src/domains/overview/tools.mjs"
+        },
+        {
+          "id": "forge_workbench_test_release_query",
+          "tokens": 198,
+          "schemaHash": "2ebe235fc845f52e85afad2e6dfbe2844bc5a3d68878ff64b0ee159bf1770c9c",
+          "sourceFile": "packages/forge-plugin-devops-workbench/src/domains/cicd/tools.mjs"
+        },
+        {
+          "id": "forge_workbench_release_reverse_params",
+          "tokens": 77,
+          "schemaHash": "e618f6b93a6d3450f89e083c8d30a5e655918cd1a7d863de7b5739801637ad4d",
+          "sourceFile": "packages/forge-plugin-devops-workbench/src/domains/cicd/tools.mjs"
+        },
+        {
+          "id": "forge_workbench_ci_pipeline_records",
+          "tokens": 168,
+          "schemaHash": "ae5966c49ea44de4af1ce31859359bb918ab352cc0f0519d0fc7f1ac8e749494",
+          "sourceFile": "packages/forge-plugin-devops-workbench/src/domains/cicd/tools.mjs"
+        },
+        {
+          "id": "forge_workbench_cd_pipeline_records",
+          "tokens": 120,
+          "schemaHash": "67eed68243ae3fe7f4fdfb85f81ef0a5855eac0604064df6e2485d35bfd59724",
+          "sourceFile": "packages/forge-plugin-devops-workbench/src/domains/cicd/tools.mjs"
         }
       ]
     },

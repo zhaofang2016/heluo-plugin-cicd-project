@@ -69,7 +69,7 @@ function createReactStub(hooksRuntime = null) {
   };
 }
 
-function loadClientModule(source, { hooksRuntime = null, fetchImpl = null, sandboxExtras = null } = {}) {
+function loadClientModule(source, { hooksRuntime = null, fetchImpl = null, sandboxExtras = null, windowExtras = null } = {}) {
   let loaded = null;
   const reactStub = createReactStub(hooksRuntime);
   const openedUrls = [];
@@ -96,6 +96,7 @@ function loadClientModule(source, { hooksRuntime = null, fetchImpl = null, sandb
     ...(sandboxExtras ?? {}),
   };
   sandbox.globalThis = sandbox;
+  if (windowExtras) Object.assign(sandbox.window, windowExtras);
   vm.runInNewContext(source, sandbox, { filename: 'client.js' });
   assert.ok(loaded, 'window.__ModuleLoader__.load should be invoked');
   assert.equal(loaded.id, '@heluo/forge-plugin-devops-workbench');
@@ -2217,8 +2218,8 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
     },
   });
 
-  assert.deepEqual([...plugin.IMPLEMENTED_DOMAINS], ['requirement', 'dev', 'delivery']);
-  assert.deepEqual([...plugin.EXPOSED_DOMAINS], ['requirement', 'dev', 'delivery', 'insight']);
+  assert.deepEqual([...plugin.IMPLEMENTED_DOMAINS], ['requirement', 'cicd', 'dev', 'delivery']);
+  assert.deepEqual([...plugin.EXPOSED_DOMAINS], ['requirement', 'cicd', 'dev', 'delivery', 'insight']);
 
   const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
   plugin.apply(ctx);
@@ -5016,4 +5017,1139 @@ test('UnifiedRichEditor 需求文档双向转换：段落(加粗/小标题)+表�
   assert.equal(parsed[2].assetId, 'asset-001');
   assert.equal(parsed[2].displayWidthPx, 192, '用户点击 30% 缩放后应无损回写像素宽度 displayWidthPx');
   assert.equal(parsed[2].widthScale, '30%', '用户点击 30% 缩放后应无损回写 widthScale');
+});
+
+test('交付（CICD）域：测试发版时间段默认昨天到今天/下拉分页/卡片左上角子系统，CI 两层构建历史与分队范围，草稿动作绝不自动发送', async () => {
+  const source = readFileSync(CLIENT_PATH, 'utf8');
+  const treeHarness = createTreeHooksHarness();
+  const fetchCalls = [];
+  const submitCalls = [];
+  let sendCalls = 0;
+  let buildPromptCalls = 0;
+  const draftCalls = [];
+
+  const ciRun7 = {
+    buildNum: 7,
+    state: 'FINISHED',
+    result: 'FAILURE',
+    triggerInfo: { content: 'Started by user dop', url: 'https://ci.example/job/demo/7/' },
+    startTime: 1756878000000,
+    durationInMillis: 125000,
+    gitBranchName: 'release_demo',
+    gitCommitId: 'abc1234',
+    artifacts: [{ name: 'demo.jar', size: '2048', path: 'out/demo.jar', downlodaPath: '/tmp/demo.jar' }],
+    foundFailureCauses: ['compile failed at stage: 编译构建'],
+    sonarqubeDashboardUrl: '',
+    subSystemCode: 'DEMO.demo-web',
+    systemCode: 'DEMO',
+    subSystemId: 'sub-1',
+    pipelineType: 'CI',
+    pipelineName: 'demo-web 构建',
+    teamId: '',
+  };
+  const ciRun6 = {
+    ...ciRun7,
+    buildNum: 6,
+    startTime: 1756878000000 + 3600000,
+    result: 'SUCCESS',
+    durationInMillis: 62000,
+    artifacts: [],
+    foundFailureCauses: [],
+  };
+  const releaseRecord = {
+    applyId: 'abcdef1234567890abcdef1234567890',
+    componentName: 'DEMO.demo-web',
+    subSystemId: 'sub-1',
+    systemId: 'sys-1',
+    subSystemCode: 'DEMO.demo-web',
+    systemName: '演示系统',
+    subSystemName: '演示系统.演示子系统',
+    deployEnv: 'U8',
+    deployType: '02',
+    releaseTypeId: 'choose_package',
+    deployVersion: '1.0.0',
+    codeBase: 'git/demo',
+    codeSub: 'release_demo',
+    deployStatus: '部署成功',
+    deployStatusFlag: '3',
+    applyTime: '2025-09-03 11:00:00',
+    planDate: '2025-09-10',
+    applyUser: 'ex0001',
+    userName: '示例用户1',
+    releaseScheduleNo: 'R-1',
+    releaseContent: {
+      deployTypeEntities: ['function_release'],
+      functionContents: [{
+        releaseNum: 'R-1',
+        releaseName: '发布一',
+        releaseDate: '2025-09-10',
+        systemChanges: [{ code: 'CHG-1', summary: '变更一', storyCode: 'REQ-1', systemChangeModeName: '', releaseSelected: true, rollbackSelected: false }],
+      }],
+      defectRepairs: [],
+    },
+  };
+  const releaseDetail = {
+    ok: true,
+    applyId: releaseRecord.applyId,
+    ...releaseRecord,
+    flowParams: { moduleName: 'mall-points', sysChangeIds: '' },
+    flowTaskId: 'task-1',
+    buildNum: '336',
+    buildLineId: 'line-1',
+    buildParams: [
+      { name: 'applyID', value: releaseRecord.applyId, type: 'String', options: null, selectd: false },
+      { name: 'branchName', value: 'master', type: 'String', options: null, selectd: false },
+      { name: 'jobNumber', value: '336', type: 'String', options: null, selectd: false },
+      { name: 'deployEnv', value: 'CI', type: 'String', options: null, selectd: false },
+      { name: 'userName', value: '', type: 'String', options: null, selectd: false },
+      { name: 'moduleName', value: 'mall-points', type: 'String', options: null, selectd: false },
+      { name: 'sysChangeIds', value: '', type: 'String', options: null, selectd: false },
+    ],
+    fallback: { deployEnv: 'U8', branch: 'release_demo', module: 'mall-points' },
+  };
+  // getDeployDetail / getReleaseInfo 不返回 releaseTypeId，详情页应回退使用列表行已取到的部署类型
+  delete releaseDetail.releaseTypeId;
+
+  const localDate = (offsetDays) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+
+  const { plugin } = loadClientModule(source, {
+    hooksRuntime: treeHarness.hooksRuntime,
+    fetchImpl: async (url, init) => {
+      fetchCalls.push(url);
+      if (url.includes('/cicd/test-releases/submit')) {
+        submitCalls.push({ url, init, body: JSON.parse(init?.body || '{}') });
+        return { ok: true, status: 200, json: async () => ({ ok: true, data: 1 }) };
+      }
+      if (url.includes('/bootstrap')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            ready: true,
+            isLoopbackEndpoint: false,
+            profile: { loginCode: '000001', name: '示例用户1', defaultTeamId: '', teams: [] },
+            activeTeam: { id: 'team-1', name: '分队A' },
+            preferences: {
+              rolePreset: 'req_mgr',
+              visibleBoards: ['requirement'],
+              boardOrder: ['requirement'],
+              visibleDomains: ['requirement', 'cicd'],
+              domainOrder: ['requirement', 'cicd', 'project', 'dev', 'efficiency', 'test'],
+              activeTeamId: 'team-1',
+            },
+          }),
+        };
+      }
+      if (url.includes('/summary')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, todos: { totalCount: 0, categories: {} }, boards: {} }) };
+      }
+      if (url.includes('/requirements')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, requirements: { items: [] }, stories: { items: [] } }) };
+      }
+      if (url.includes('/cicd/test-releases/')) {
+        return { ok: true, status: 200, json: async () => releaseDetail };
+      }
+      if (url.includes('/cicd/test-releases')) {
+        const u = new URL(url, 'http://127.0.0.1:48388');
+        const page = Number(u.searchParams.get('page') || 1);
+        const items = page === 1
+          ? [{ ...releaseRecord, applyId: 'a'.repeat(32) }, { ...releaseRecord, applyId: 'b'.repeat(32), deployStatusFlag: '2', deployStatus: '部署失败' }]
+          : [{ ...releaseRecord, applyId: 'c'.repeat(32) }];
+        return { ok: true, status: 200, json: async () => ({ ok: true, items, total: 3, page, size: 5 }) };
+      }
+      if (url.includes('/cicd/ci/pipelines')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            kind: 'ci',
+            envs: ['CI', 'Feature-Build', 'Database-Modification'],
+            items: [{
+              key: 'DEMO.demo-web|CI',
+              subSystemCode: 'DEMO.demo-web',
+              systemCode: 'DEMO',
+              subSystemId: 'sub-1',
+              pipelineType: 'CI',
+              pipelineName: 'demo-web 构建',
+              project: 'demo-web 构建',
+              lineId: 'line-1',
+              lineIds: ['line-1'],
+              runs: [ciRun7, ciRun6],
+              latestRun: ciRun6,
+            }],
+            runs: [{ ...ciRun6, artifacts: [], lineId: 'line-1' }, { ...ciRun7, artifacts: [], lineId: 'line-1' }],
+            total: 2,
+            page: 1,
+            size: 10,
+            partialErrors: [],
+          }),
+        };
+      }
+      if (url.includes('/cicd/ci/runs')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            items: [
+              {
+                buildNum: 7,
+                triggerInfo: ciRun7.triggerInfo,
+                gitBranchName: ciRun7.gitBranchName,
+                gitCommitId: ciRun7.gitCommitId,
+                artifacts: ciRun7.artifacts,
+              },
+              {
+                buildNum: 6,
+                triggerInfo: ciRun6.triggerInfo,
+                gitBranchName: ciRun6.gitBranchName,
+                gitCommitId: ciRun6.gitCommitId,
+                artifacts: ciRun6.artifacts,
+              },
+            ],
+          }),
+        };
+      }
+      if (url.includes('/prompt/build')) {
+        buildPromptCalls += 1;
+        return { ok: true, status: 200, json: async () => ({ ok: true, prompt: 'x', meta: {} }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true, items: [] }) };
+    },
+  });
+
+  const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
+  const origInject = ctx.inject;
+  ctx.inject = (deps, cb) => {
+    if (deps.includes('conversation') && deps.includes('sessions')) {
+      return cb({
+        sessions: { list: { getSnapshot: () => ({ phase: 'ready', byId: {} }) }, binding: (sid) => ({ ctx: { sid } }) },
+        conversation: {
+          send() { sendCalls += 1; },
+          input: { for: () => ({ setDraft(text) { draftCalls.push(text); }, focus() {}, notify() {} }) },
+        },
+      });
+    }
+    return origInject(deps, cb);
+  };
+  plugin.apply(ctx);
+  const tabSlot = ctx.registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
+  const rerender = () => treeHarness.renderTree(tabSlot.component({ sessionId: 'sess-cicd' }));
+
+  const collect = (node, pred, acc = []) => {
+    if (!node || typeof node !== 'object') return acc;
+    if (Array.isArray(node)) {
+      for (const item of node) collect(item, pred, acc);
+      return acc;
+    }
+    if (pred(node)) acc.push(node);
+    if (node.children) collect(node.children, pred, acc);
+    return acc;
+  };
+  const findButtonByText = (tree, text) => collect(tree, (n) => n.type === 'button' && JSON.stringify(n.children ?? []).includes(text))[0];
+  const lastUrl = (needle) => [...fetchCalls].reverse().find((u) => u.includes(needle)) || '';
+
+  rerender();
+  await new Promise((r) => setTimeout(r, 25));
+  let tree = rerender();
+
+  // 多领域页签可见，切换到交付（CICD）域
+  const cicdTabBtn = findButtonByText(tree, '交付（CICD）');
+  assert.ok(cicdTabBtn, '已实现 2 个领域时应展示「交付（CICD）」领域页签');
+  cicdTabBtn.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 25));
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  tree = rerender();
+
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-domain'), '应渲染交付（CICD）域视图');
+  const ciUrl = lastUrl('/cicd/ci/pipelines');
+  assert.ok(ciUrl, '进入 CI 页签应查询 /cicd/ci/pipelines');
+  assert.ok(ciUrl.includes('teamId=team-1'), 'CI 请求应按顶栏分队 ID 传 teamId');
+  assert.equal(new URL(ciUrl, 'http://127.0.0.1:48388').searchParams.has('env'), false, 'CI 请求默认不传 env（env 仅作可选精确过滤）');
+  const ciParams = new URL(ciUrl, 'http://127.0.0.1:48388').searchParams;
+  assert.ok(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(ciParams.get('startTimeFrom') || ''), 'CI 请求应传最近 7 天起始时间 startTimeFrom');
+  assert.ok(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(ciParams.get('startTimeTo') || ''), 'CI 请求应传最近 7 天结束时间 startTimeTo');
+  const ciFromMs = new Date((ciParams.get('startTimeFrom') || '').replace(' ', 'T')).getTime();
+  const ciToMs = new Date((ciParams.get('startTimeTo') || '').replace(' ', 'T')).getTime();
+  assert.ok(Math.abs((ciToMs - ciFromMs) - 7 * 86400000) < 2000, 'CI 默认时间窗口应为最近 7 天');
+  assert.ok(ciUrl.includes('page=1') && ciUrl.includes('size=10'), 'CI 请求应按 page/size 分页，每页 10 条');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-ci-card-DEMO.demo-web|CI'), null, 'CI 不再按子系统/流水线类型聚合');
+  assert.ok(JSON.stringify(findNodeByTestId(tree, 'wb-cicd-ci-team')).includes('分队A'), 'CI 查询条应展示顶栏分队范围');
+  const treeJson = JSON.stringify(tree);
+  assert.equal(treeJson.includes('不支持按分队过滤'), false, '已接入按分队构建历史接口后不应展示旧降级提示');
+  assert.ok(treeJson.includes('已加载 2 / 共 2 条'), '应展示真实 total 与已加载条数');
+  assert.ok(treeJson.indexOf('wb-cicd-ci-system') < treeJson.indexOf('wb-cicd-ci-status-all'), 'CI 筛选框应排在状态胶囊之前');
+  // 两层视图：构建历史按构建时间倒序（#6 的 startTime 晚于 #7）
+  const run6Node = findNodeByTestId(tree, 'wb-cicd-run-6');
+  const run7Node = findNodeByTestId(tree, 'wb-cicd-run-7');
+  assert.ok(run6Node && run7Node, '构建历史应直接列出全部构建记录');
+  const ciCards = findNodeByTestId(tree, 'wb-cicd-ci-cards');
+  assert.ok(ciCards && ciCards.props.className === 'heluo-wb-cicd-cards', 'CI 卡片列表应使用自适应多列网格容器');
+  assert.ok(source.includes('repeat(auto-fill,minmax(min(100%,380px),1fr))'), '卡片网格应在宽容器下自动分列展示');
+  assert.ok(treeJson.indexOf('wb-cicd-run-6') < treeJson.indexOf('wb-cicd-run-7'), '构建历史应按构建时间倒序');
+  const run7Text = JSON.stringify(run7Node);
+  assert.ok(run7Text.includes('DEMO.demo-web') && run7Text.includes('release_demo') && run7Text.includes('abc1234'));
+  assert.ok(run7Text.includes('失败'), '失败状态应正常展示');
+  assert.ok(/制品 (查询中…|demo\.jar|无制品|查询失败)/.test(run7Text),
+    `CI 列表卡片应展示制品查询态或结果，实际：${run7Text}`);
+
+  // 点击构建记录进入单次构建详情（含演示步骤与失败原因），返回回到构建历史
+  run7Node.props.onClick();
+  tree = rerender();
+  const buildDetailText = JSON.stringify(tree);
+  assert.ok(buildDetailText.includes('#7') && buildDetailText.includes('演示步骤 · 6 个阶段'));
+  assert.ok(buildDetailText.includes('编译构建') && buildDetailText.includes('compile failed at stage: 编译构建'));
+  assert.ok(buildDetailText.includes('发起构建失败排查'));
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-ci-platform'), '存在 triggerInfo.url 时应展示平台外链');
+  findNodeByTestId(tree, 'wb-cicd-ci-build-back').props.onClick();
+  tree = rerender();
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-run-7'), '从构建详情返回应回到构建历史');
+
+  // 切换测试发版页签
+  findNodeByTestId(tree, 'wb-cicd-subtab-release').props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 25));
+  tree = rerender();
+  const relUrl1 = lastUrl('/cicd/test-releases?');
+  assert.ok(relUrl1.includes(`applyDateFrom=${localDate(-1)}`) && relUrl1.includes(`applyDateTo=${localDate(0)}`), '申请日期默认昨天到今天');
+  assert.ok(relUrl1.includes('projectId=team-1'), '测试发版应按顶栏分队 ID 作为 projectId 查询');
+  assert.ok(!relUrl1.includes('applyDate='), '不再提供单日模式');
+  assert.ok(!relUrl1.includes('deployType=') && !relUrl1.includes('applyUser='), '不再透传发版类型与申请人条件');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-date-mode-day'), null, '单日切换按钮应已移除');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-rel-deploy-type'), null, '发版类型筛选应已移除');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-rel-applicant'), null, '申请人筛选应已移除');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-rel-env-all'), null, '环境胶囊快捷筛选应已移除');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-rel-window-toggle'), null, '申请时间窗胶囊应已移除');
+  const statusChip = findNodeByTestId(tree, 'wb-cicd-rel-status-all');
+  assert.ok(statusChip, '状态胶囊筛选应保留');
+  assert.ok(JSON.stringify(statusChip).includes('"2"'), '状态统计应根据已加载列表内容计算（1 成功 + 1 失败）');
+  const relCard = findNodeByTestId(tree, 'wb-cicd-release-card-' + 'a'.repeat(32));
+  assert.ok(relCard, '应渲染测试发版卡片');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-release-cards').props.className, 'heluo-wb-cicd-cards', '测试发版卡片列表应使用自适应多列网格容器');
+  const relCardText = JSON.stringify(relCard);
+  const relCardBody = JSON.stringify(relCard.children);
+  assert.ok(!relCardBody.includes('applyID') && !relCardBody.includes('aaaaaaaa'), '卡片不展示 applyId');
+  assert.ok(relCardText.includes('DEMO.demo-web'), '子系统标识应展示在卡片左上角');
+  for (const kw of ['release_demo', 'U8', '常规', '制品晋级', '部署成功', '申请人 示例用户1', '排期编号 R-1', '计划上线日期 2025-09-10']) {
+    assert.ok(relCardText.includes(kw), `测试发版卡片应包含 ${kw}`);
+  }
+
+  // 下拉分页加载：点击/触发加载更多后追加第 2 页且不重复
+  const moreBtn = findNodeByTestId(tree, 'wb-cicd-release-more');
+  assert.ok(moreBtn, '未加载全部时应展示继续加载入口');
+  moreBtn.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 40));
+  tree = rerender();
+  assert.ok(lastUrl('/cicd/test-releases?').includes('page=2'), '加载更多应请求第 2 页');
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-release-card-' + 'c'.repeat(32)), '第 2 页记录应追加到列表');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-release-more'), null, '全部加载完成后不再显示继续加载');
+
+  // 时间段查询与重置恢复默认昨天到今天
+  const fromInput = findNodeByTestId(tree, 'wb-cicd-apply-date-from');
+  assert.ok(fromInput && findNodeByTestId(tree, 'wb-cicd-apply-date-to'), '申请日期应仅保留时间段两个原生日期框');
+  fromInput.props.onChange({ target: { value: '2025-09-01' } });
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 25));
+  assert.ok(lastUrl('/cicd/test-releases?').includes('applyDateFrom=2025-09-01'));
+  findNodeByTestId(tree, 'wb-cicd-rel-reset').props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 25));
+  tree = rerender();
+  const relUrlReset = lastUrl('/cicd/test-releases?');
+  assert.ok(relUrlReset.includes(`applyDateFrom=${localDate(-1)}`) && relUrlReset.includes(`applyDateTo=${localDate(0)}`), '重置应恢复昨天到今天');
+
+  // 带入新发版草稿位于第一层卡片，点击先打开结构化草稿对话框，不触发进入详情、不自动发送
+  const relCardNode = findNodeByTestId(tree, 'wb-cicd-release-card-' + 'a'.repeat(32));
+  const relCardSnapshot = JSON.stringify(relCardNode);
+  assert.equal(relCardSnapshot.includes('heluo-wb-cicd-strip'), false, '测试发版卡片不应显示水平 4 段进度条');
+  const applicantIdx = relCardSnapshot.indexOf('申请人');
+  const branchIdx = relCardSnapshot.indexOf('代码库分支');
+  assert.ok(applicantIdx > 0 && branchIdx > applicantIdx,
+    `代码库分支应位于申请人之后，实际：${relCardSnapshot}`);
+  const cardDraftBtn = findNodeByTestId(relCardNode.children, 'wb-cicd-release-draft-btn');
+  assert.ok(cardDraftBtn, '每张测试发版卡片应提供「带入新发版草稿」按钮');
+  assert.equal(cardDraftBtn.children[0], '带入新发版草稿');
+  cardDraftBtn.props.onClick({ stopPropagation() {} });
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 30));
+  tree = rerender();
+  assert.equal(draftCalls.length, 0, '打开草稿对话框不应直接写入对话草稿箱');
+  const draftModal = findNodeByTestId(tree, 'wb-cicd-release-draft-modal');
+  assert.ok(draftModal, '点击卡片草稿按钮应打开「新发版草稿」结构化对话框');
+  const draftModalText = JSON.stringify(draftModal);
+  for (const kw of ['历史记录', '发版配置', '申请侧自定义参数', '部署环境', '发版类型', '部署类型', '代码库分支', '计划上线日期', '模块名', '系统变更单号', '查看原始参数（核对用）', '提交']) {
+    assert.ok(draftModalText.includes(kw), `草稿对话框应包含 ${kw}`);
+  }
+  assert.ok(findNodeByTestId(draftModal.children, 'wb-draft-base:deployEnv'), '应可编辑部署环境');
+  assert.ok(findNodeByTestId(draftModal.children, 'wb-draft-param:moduleName'), '应可编辑申请侧模块名');
+  for (const key of ['releaseScheduleNo', 'planDate', 'codeBase']) {
+    const el = findNodeByTestId(draftModal.children, `wb-draft-base:${key}`);
+    assert.ok(el && el.type === 'div' && el.props.className === 'heluo-wb-draft-readonly-val',
+      `${key} 应以灰色纯文本展示参考值，而不是输入框`);
+    assert.equal(el.props.disabled, undefined, `${key} 不应渲染 disabled 输入框`);
+  }
+  for (const removed of ['heluo-wb-draft-key', '只读参考（不可修改）', 'FDOP1701 / DopDeploy 核心参数', 'FDOP1701 flowData.params（按历史归档动态展示）', '关联构建', '紧急（01）', '常规（02）', '填入对话草稿箱']) {
+    assert.equal(draftModalText.includes(removed), false, `草稿对话框不应显示 ${removed}`);
+  }
+
+  // 用户在对话框中修改部署环境后点击「提交」，直接 POST 调用 DOP FDOP1701/start
+  findNodeByTestId(draftModal.children, 'wb-draft-base:deployEnv').props.onChange({ target: { value: 'U6' } });
+  tree = rerender();
+  await findNodeByTestId(tree, 'wb-cicd-release-draft-confirm').props.onClick();
+  tree = rerender();
+  assert.equal(draftCalls.length, 0, '提交走 DOP 写接口，不写入对话草稿箱');
+  assert.equal(submitCalls.length, 1, '点击「提交」应直接调用一次 /cicd/test-releases/submit');
+  assert.equal(submitCalls[0].init.method, 'POST');
+  const submitBody = submitCalls[0].body;
+  assert.equal(submitBody.deploy.deployEnv, 'U6', '应提交用户在弹框中修改后的部署环境');
+  assert.equal(submitBody.deploy.codeBase, 'git/demo');
+  assert.equal(submitBody.deploy.codeSub, 'release_demo');
+  assert.equal(submitBody.deploy.deployType, '02');
+  assert.equal(submitBody.releaseTypeId, 'choose_package');
+  assert.ok(submitBody.params && typeof submitBody.params === 'object', '应包含申请侧自定义参数');
+  assert.ok(JSON.stringify(tree).includes('已提交测试发版'), '提交成功应展示结果提示');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-release-back'), null, '点击卡片草稿按钮不应进入详情页视图');
+  assert.ok(lastUrl(`/cicd/test-releases/${'a'.repeat(32)}`), '草稿对话框应只读加载该发版单的反推参数以核对字段');
+  assert.equal(buildPromptCalls, 0, '交付域草稿动作不得调用 /prompt/build 写接口');
+  assert.equal(sendCalls, 0, '任何动作都不得自动发送消息');
+
+  // 进入测试发版详情
+  findNodeByTestId(tree, 'wb-cicd-release-card-' + 'a'.repeat(32)).props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 25));
+  tree = rerender();
+  assert.ok(lastUrl(`/cicd/test-releases/${'a'.repeat(32)}`));
+  const detailText = JSON.stringify(tree);
+  for (const kw of ['演示系统', '常规（02）', '制品晋级', 'mall-points', '(空)', 'getParams · #336', 'CI 构建 job 入参', '功能发布', 'CHG-1', '系统变更 1', '缺陷修复 0', '解释触发参数']) {
+    assert.ok(detailText.includes(kw), `测试发版详情应包含 ${kw}`);
+  }
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-release-platform'), '详情应展示平台外链');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-release-draft-btn'), null, '详情页不再展示「带入新发版草稿」按钮');
+
+  treeHarness.unmountAll();
+  for (const disposer of ctx.effects) {
+    if (typeof disposer === 'function') disposer();
+  }
+});
+
+test('交付（CICD）域：CI 按顶栏分队分页取数并支持下拉自动加载去重追加', async () => {
+  const source = readFileSync(CLIENT_PATH, 'utf8');
+  const treeHarness = createTreeHooksHarness();
+  const ciUrls = [];
+  const scrollListeners = new Set();
+  const makeRun = (buildNum, teamId) => ({
+    buildNum,
+    lineId: 'line-' + buildNum,
+    teamId,
+    state: 'FINISHED',
+    result: 'SUCCESS',
+    triggerInfo: { content: 'Started by user dop', url: 'https://ci.example/job/demo/' + buildNum + '/' },
+    startTime: 1756878000000 + buildNum * 60000,
+    durationInMillis: 60000,
+    gitBranchName: 'master',
+    gitCommitId: 'abc' + buildNum,
+    artifacts: [],
+    foundFailureCauses: [],
+    subSystemCode: 'DEMO.demo-web',
+    systemCode: 'DEMO',
+    subSystemId: 'sub-1',
+    pipelineType: 'CI',
+    pipelineName: 'demo-web 构建',
+  });
+
+  const { plugin } = loadClientModule(source, {
+    hooksRuntime: treeHarness.hooksRuntime,
+    windowExtras: {
+      innerHeight: 800,
+      addEventListener(type, fn) { if (type === 'scroll') scrollListeners.add(fn); },
+      removeEventListener(type, fn) { if (type === 'scroll') scrollListeners.delete(fn); },
+    },
+    sandboxExtras: { document: { scrollingElement: { scrollTop: 1500, scrollHeight: 2000 } } },
+    fetchImpl: async (url) => {
+      if (url.includes('/bootstrap')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            ready: true,
+            isLoopbackEndpoint: false,
+            profile: { loginCode: '000001', name: '示例用户1', defaultTeamId: '', teams: [] },
+            activeTeam: { id: 'team-1', name: '分队A' },
+            preferences: {
+              rolePreset: 'req_mgr',
+              visibleBoards: ['requirement'],
+              boardOrder: ['requirement'],
+              visibleDomains: ['requirement', 'cicd'],
+              domainOrder: ['requirement', 'cicd', 'project', 'dev', 'efficiency', 'test'],
+              activeTeamId: 'team-1',
+            },
+          }),
+        };
+      }
+      if (url.includes('/summary')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, todos: { totalCount: 0, categories: {} }, boards: {} }) };
+      }
+      if (url.includes('/requirements')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, requirements: { items: [] }, stories: { items: [] } }) };
+      }
+      if (url.includes('/cicd/ci/pipelines')) {
+        ciUrls.push(url);
+        const u = new URL(url, 'http://127.0.0.1:48388');
+        const page = Number(u.searchParams.get('page') || 1);
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            kind: 'ci',
+            envs: ['CI'],
+            items: [],
+            runs: page === 1 ? [makeRun(7, 'team-1')] : [makeRun(6, 'team-1')],
+            total: 2,
+            page,
+            size: 10,
+            partialErrors: [],
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true, items: [] }) };
+    },
+  });
+
+  const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
+  plugin.apply(ctx);
+  const tabSlot = ctx.registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
+  const rerender = () => treeHarness.renderTree(tabSlot.component({ sessionId: 'sess-cicd-team' }));
+  rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  let tree = rerender();
+  const collect = (node, pred, acc = []) => {
+    if (!node || typeof node !== 'object') return acc;
+    if (Array.isArray(node)) { for (const item of node) collect(item, pred, acc); return acc; }
+    if (pred(node)) acc.push(node);
+    if (node.children) collect(node.children, pred, acc);
+    return acc;
+  };
+  const cicdTab = collect(tree, (n) => n.type === 'button' && JSON.stringify(n.children ?? []).includes('交付（CICD）'))[0];
+  cicdTab.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  tree = rerender();
+  assert.ok(ciUrls.length > 0 && ciUrls[0].includes('teamId=team-1'), 'CI 请求应带顶栏分队 ID');
+  assert.equal(new URL(ciUrls[0], 'http://127.0.0.1:48388').searchParams.has('env'), false, 'CI 请求默认不传 env');
+  assert.ok(ciUrls[0].includes('startTimeFrom=') && ciUrls[0].includes('startTimeTo='), 'CI 请求应默认传最近 7 天时间过滤参数');
+  assert.ok(ciUrls[0].includes('page=1') && ciUrls[0].includes('size=10'), '首次加载应请求第 1 页，每页 10 条');
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-run-7'), '应展示第一页构建记录');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-run-6'), null, '第二页记录尚未加载');
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-ci-team'), '分队范围胶囊应展示顶栏分队');
+  const moreBtn = findNodeByTestId(tree, 'wb-cicd-ci-more');
+  assert.ok(moreBtn, 'total 大于已加载条数时应提供继续加载按钮');
+  assert.ok(JSON.stringify(moreBtn).includes('还有 1 条'), '继续加载按钮应展示剩余条数');
+
+  // 模拟鼠标下拉到底部，应自动触发下一页加载，无需点击加载按钮
+  assert.ok(scrollListeners.size > 0, 'CI 页签应注册滚动到底部自动加载监听');
+  for (const fn of [...scrollListeners]) fn();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 25));
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 10));
+  tree = rerender();
+  assert.ok(ciUrls.length >= 2 && ciUrls[1].includes('page=2'), '下拉到底部应自动请求下一页');
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-run-7') && findNodeByTestId(tree, 'wb-cicd-run-6'), '第二页应去重追加到已加载列表');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-ci-more'), null, '全部加载完后不再展示继续加载按钮');
+  assert.equal(JSON.stringify(tree).includes('不支持按分队过滤'), false, '不应再展示旧的“不支持按分队过滤”提示');
+  treeHarness.unmountAll();
+  for (const disposer of ctx.effects) {
+    if (typeof disposer === 'function') disposer();
+  }
+});
+
+async function renderCicdWithRuns(runs) {
+  const treeHarness = createTreeHooksHarness();
+  const { plugin } = loadClientModule(readFileSync(CLIENT_PATH, 'utf8'), {
+    hooksRuntime: treeHarness.hooksRuntime,
+    fetchImpl: async (url) => {
+      if (url.includes('/bootstrap')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            ready: true,
+            isLoopbackEndpoint: false,
+            profile: { loginCode: '000001', name: '示例用户1', defaultTeamId: '', teams: [] },
+            activeTeam: { id: 'team-1', name: '分队A' },
+            preferences: {
+              rolePreset: 'req_mgr',
+              visibleBoards: ['requirement'],
+              boardOrder: ['requirement'],
+              visibleDomains: ['requirement', 'cicd'],
+              domainOrder: ['requirement', 'cicd', 'project', 'dev', 'efficiency', 'test'],
+              activeTeamId: 'team-1',
+            },
+          }),
+        };
+      }
+      if (url.includes('/summary')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, todos: { totalCount: 0, categories: {} }, boards: {} }) };
+      }
+      if (url.includes('/requirements')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, requirements: { items: [] }, stories: { items: [] } }) };
+      }
+      if (url.includes('/cicd/ci/pipelines')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, kind: 'ci', envs: ['CI'], items: [], runs, total: runs.length, page: 1, size: 10, partialErrors: [] }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true, items: [] }) };
+    },
+  });
+  const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
+  plugin.apply(ctx);
+  const tabSlot = ctx.registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
+  const rerender = () => treeHarness.renderTree(tabSlot.component({ sessionId: 'sess-cicd-runs' }));
+  rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  let tree = rerender();
+  const collect = (node, pred, acc = []) => {
+    if (!node || typeof node !== 'object') return acc;
+    if (Array.isArray(node)) { for (const item of node) collect(item, pred, acc); return acc; }
+    if (pred(node)) acc.push(node);
+    if (node.children) collect(node.children, pred, acc);
+    return acc;
+  };
+  const cicdTab = collect(tree, (n) => n.type === 'button' && JSON.stringify(n.children ?? []).includes('交付（CICD）'))[0];
+  cicdTab.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  return {
+    tree: rerender(),
+    rerender,
+    collect,
+    cleanup: () => {
+      treeHarness.unmountAll();
+      for (const disposer of ctx.effects) {
+        if (typeof disposer === 'function') disposer();
+      }
+    },
+  };
+}
+
+function cicdTestRun({ buildNum, lineId, teamId = '', commitId }) {
+  return {
+    buildNum,
+    lineId,
+    teamId,
+    state: 'FINISHED',
+    result: 'SUCCESS',
+    triggerInfo: { content: 'Started by user dop', url: `https://ci.example/job/${lineId}/${buildNum}/` },
+    startTime: 1756878000000 + buildNum * 60000,
+    durationInMillis: 60000,
+    gitBranchName: 'master',
+    gitCommitId: commitId,
+    artifacts: [],
+    foundFailureCauses: [],
+    subSystemCode: 'DEMO.demo-web',
+    systemCode: 'DEMO',
+    subSystemId: 'sub-1',
+    pipelineType: 'CI',
+    pipelineName: 'demo-web 构建',
+  };
+}
+
+test('client CICD: same buildNum across lines opens matching build detail', async () => {
+  const { tree, rerender, collect, cleanup } = await renderCicdWithRuns([
+    cicdTestRun({ buildNum: 7, lineId: 'line-A', teamId: 'team-1', commitId: 'commit-A' }),
+    cicdTestRun({ buildNum: 7, lineId: 'line-B', teamId: 'team-1', commitId: 'commit-B' }),
+  ]);
+  const cards = collect(tree, (n) => n.props?.['data-testid'] === 'wb-cicd-run-7');
+  assert.equal(cards.length, 2);
+  cards[1].props.onClick();
+  const detail = JSON.stringify(rerender());
+  assert.ok(detail.includes('commit-B'), '点击第二条同号构建应展示对应流水线的详情');
+  assert.ok(!detail.includes('commit-A'), '不应错配为第一条同号构建');
+  cleanup();
+});
+
+test('client CICD: runs from team endpoint render without client-side team filtering', async () => {
+  const { tree, cleanup } = await renderCicdWithRuns([
+    cicdTestRun({ buildNum: 7, lineId: 'line-A', teamId: 'team-1', commitId: 'commit-A' }),
+    cicdTestRun({ buildNum: 6, lineId: 'line-B', teamId: '', commitId: 'commit-B' }),
+  ]);
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-run-7'));
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-run-6'), '分队过滤由 team/build/runs 完成，响应记录应原样展示');
+  assert.equal(JSON.stringify(tree).includes('不支持按分队过滤'), false, '不应再展示旧降级提示');
+  cleanup();
+});
+
+test('client CICD: system dropdowns render "code-name" from /cicd/systems dictionary instead of raw UUIDs', async () => {
+  const source = readFileSync(CLIENT_PATH, 'utf8');
+  const treeHarness = createTreeHooksHarness();
+  const sysId = 'a8edc626273438c9ad47ddca084a5a9';
+  const ciRun = {
+    ...cicdTestRun({ buildNum: 7, lineId: 'line-A', teamId: 'team-1', commitId: 'commit-A' }),
+    systemCode: 'WLT',
+    subSystemCode: 'WLT.wealth-web',
+  };
+  const releaseRow = {
+    applyId: 'b'.repeat(32),
+    componentName: 'WLT.wealth-web',
+    subSystemId: 'sub-1',
+    systemId: sysId,
+    subSystemCode: 'WLT.wealth-web',
+    systemName: '',
+    subSystemName: '',
+    deployEnv: 'U8',
+    deployType: '02',
+    releaseTypeId: 'choose_package',
+    deployStatus: '待打包',
+    deployStatusFlag: '0',
+    applyTime: '2026-12-24 11:00:00',
+    planDate: '2026-12-25',
+    applyUser: 'ex0001',
+    userName: '示例用户1',
+  };
+  const bootstrap = {
+    ok: true,
+    ready: true,
+    isLoopbackEndpoint: false,
+    profile: { loginCode: '000001', name: '示例用户1', defaultTeamId: '', teams: [] },
+    activeTeam: { id: 'team-1', name: '分队A' },
+    preferences: {
+      rolePreset: 'req_mgr',
+      visibleBoards: ['requirement'],
+      boardOrder: ['requirement'],
+      visibleDomains: ['requirement', 'cicd'],
+      domainOrder: ['requirement', 'cicd', 'project', 'dev', 'efficiency', 'test'],
+      activeTeamId: 'team-1',
+    },
+  };
+  const { plugin } = loadClientModule(source, {
+    hooksRuntime: treeHarness.hooksRuntime,
+    fetchImpl: async (url) => {
+      if (url.includes('/bootstrap')) return { ok: true, status: 200, json: async () => bootstrap };
+      if (url.includes('/summary')) return { ok: true, status: 200, json: async () => ({ ok: true, todos: { totalCount: 0, categories: {} }, boards: {} }) };
+      if (url.includes('/requirements')) return { ok: true, status: 200, json: async () => ({ ok: true, requirements: { items: [] }, stories: { items: [] } }) };
+      if (url.includes('/cicd/systems')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, items: [{ id: sysId, code: 'WLT', name: '零售渠道电子中台' }] }) };
+      }
+      if (url.includes('/cicd/ci/pipelines')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, kind: 'ci', envs: ['CI'], items: [], runs: [ciRun], total: 1, page: 1, size: 10, partialErrors: [] }) };
+      }
+      if (url.includes('/cicd/test-releases/')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, ...releaseRow, flowParams: {}, buildParams: [], fallback: {} }) };
+      }
+      if (url.includes('/cicd/test-releases')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, items: [releaseRow], total: 1, page: 1, size: 20 }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true, items: [] }) };
+    },
+  });
+  const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
+  plugin.apply(ctx);
+  const tabSlot = ctx.registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
+  const rerender = () => treeHarness.renderTree(tabSlot.component({ sessionId: 'sess-cicd-systems' }));
+  rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  let tree = rerender();
+  const collect = (node, pred, acc = []) => {
+    if (!node || typeof node !== 'object') return acc;
+    if (Array.isArray(node)) { for (const item of node) collect(item, pred, acc); return acc; }
+    if (pred(node)) acc.push(node);
+    if (node.children) collect(node.children, pred, acc);
+    return acc;
+  };
+  const cicdTab = collect(tree, (n) => n.type === 'button' && JSON.stringify(n.children ?? []).includes('交付（CICD）'))[0];
+  cicdTab.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  tree = rerender();
+  const labelsOf = (testId) => {
+    const select = findNodeByTestId(tree, testId);
+    assert.ok(select, `应渲染 ${testId}`);
+    const texts = [];
+    const walk = (node) => {
+      if (node == null) return;
+      if (typeof node === 'string') { texts.push(node); return; }
+      if (Array.isArray(node)) { for (const item of node) walk(item); return; }
+      if (node.type === 'option') walk(node.children);
+      else if (node.children) walk(node.children);
+    };
+    walk(select.children);
+    return texts;
+  };
+  const ciLabels = labelsOf('wb-cicd-ci-system');
+  assert.ok(ciLabels.includes('WLT-零售渠道电子中台'), `CI 系统下拉应为「code-name」，实际：${JSON.stringify(ciLabels)}`);
+  assert.equal(ciLabels.includes(sysId), false, 'CI 系统下拉不应展示 32 位 UUID');
+  const ciSelect = findNodeByTestId(tree, 'wb-cicd-ci-system');
+  ciSelect.props.onChange({ target: { value: sysId } });
+  tree = rerender();
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-run-7'), '按字典主键筛选 CI 记录仍应命中');
+  const cdTab = collect(tree, (n) => n.type === 'button' && JSON.stringify(n.children ?? []).includes('测试发版'))[0];
+  assert.ok(cdTab, '应存在测试发版子页签');
+  cdTab.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  tree = rerender();
+  const relLabels = labelsOf('wb-cicd-rel-system');
+  assert.ok(relLabels.includes('WLT-零售渠道电子中台'), `测试发版系统下拉应为「code-name」，实际：${JSON.stringify(relLabels)}`);
+  assert.equal(relLabels.includes(sysId), false, '测试发版系统下拉不应展示 32 位 UUID');
+  treeHarness.unmountAll();
+  for (const disposer of ctx.effects) {
+    if (typeof disposer === 'function') disposer();
+  }
+});
+
+test('client CICD: 我的关注 editor saves complete system/subSystem pairs and filters CI & release lists', async () => {
+  const source = readFileSync(CLIENT_PATH, 'utf8');
+  const treeHarness = createTreeHooksHarness();
+  const sysId = 'a8edc626273438c9ad47ddca084a5a9';
+  const otherSysId = 'b8edc626273438c9ad47ddca084a5a9';
+  const ciRunA = {
+    ...cicdTestRun({ buildNum: 7, lineId: 'line-A', teamId: 'team-1', commitId: 'commit-A' }),
+    systemId: sysId, systemCode: 'WLT', subSystemCode: 'WLT.wealth-web', subSystemId: 'sub-wlt',
+  };
+  const ciRunB = {
+    ...cicdTestRun({ buildNum: 8, lineId: 'line-B', teamId: 'team-1', commitId: 'commit-B' }),
+    systemId: otherSysId, systemCode: 'CFN', subSystemCode: 'CFN.consumer-frontend', subSystemId: 'sub-cfn',
+  };
+  const releaseRow = (applyId, systemId, subSystemCode) => ({
+    applyId,
+    componentName: subSystemCode,
+    subSystemId: systemId === sysId ? 'sub-wlt' : 'sub-cfn',
+    systemId,
+    subSystemCode,
+    systemName: '',
+    subSystemName: '',
+    deployEnv: 'U8',
+    deployType: '02',
+    releaseTypeId: 'choose_package',
+    deployStatus: '部署成功',
+    deployStatusFlag: '3',
+    applyTime: '2026-12-24 11:00:00',
+    planDate: '2026-12-25',
+    applyUser: 'ex0001',
+    userName: '示例用户1',
+  });
+  const relA = releaseRow('a'.repeat(32), sysId, 'WLT.wealth-web');
+  const relB = releaseRow('b'.repeat(32), otherSysId, 'CFN.consumer-frontend');
+  const bootstrap = {
+    ok: true,
+    ready: true,
+    isLoopbackEndpoint: false,
+    profile: { loginCode: '000001', name: '示例用户1', defaultTeamId: '', teams: [] },
+    activeTeam: { id: 'team-1', name: '分队A' },
+    preferences: {
+      rolePreset: 'req_mgr',
+      visibleBoards: ['requirement'],
+      boardOrder: ['requirement'],
+      visibleDomains: ['requirement', 'cicd'],
+      domainOrder: ['requirement', 'cicd', 'project', 'dev', 'efficiency', 'test'],
+      activeTeamId: 'team-1',
+    },
+  };
+  const { plugin } = loadClientModule(source, {
+    hooksRuntime: treeHarness.hooksRuntime,
+    fetchImpl: async (url) => {
+      if (url.includes('/bootstrap')) return { ok: true, status: 200, json: async () => bootstrap };
+      if (url.includes('/summary')) return { ok: true, status: 200, json: async () => ({ ok: true, todos: { totalCount: 0, categories: {} }, boards: {} }) };
+      if (url.includes('/requirements')) return { ok: true, status: 200, json: async () => ({ ok: true, requirements: { items: [] }, stories: { items: [] } }) };
+      if (url.includes('/cicd/systems')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            items: [
+              { id: sysId, code: 'WLT', name: '零售渠道电子中台' },
+              { id: otherSysId, code: 'CFN', name: '消费金融' },
+            ],
+          }),
+        };
+      }
+      if (url.includes('/cicd/ci/pipelines')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, kind: 'ci', envs: ['CI'], items: [], runs: [ciRunA, ciRunB], total: 2, page: 1, size: 10, partialErrors: [] }) };
+      }
+      if (url.includes('/cicd/test-releases')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, items: [relA, relB], total: 2, page: 1, size: 20 }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true, items: [] }) };
+    },
+  });
+  const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
+  plugin.apply(ctx);
+  const tabSlot = ctx.registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
+  const rerender = () => treeHarness.renderTree(tabSlot.component({ sessionId: 'sess-cicd-myfollow' }));
+  const collect = (node, pred, acc = []) => {
+    if (!node || typeof node !== 'object') return acc;
+    if (Array.isArray(node)) { for (const item of node) collect(item, pred, acc); return acc; }
+    if (pred(node)) acc.push(node);
+    if (node.children) collect(node.children, pred, acc);
+    return acc;
+  };
+  rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  let tree = rerender();
+  const cicdTab = collect(tree, (n) => n.type === 'button' && JSON.stringify(n.children ?? []).includes('交付（CICD）'))[0];
+  cicdTab.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  tree = rerender();
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-myfollow-check'), 'CI 页签刷新按钮前应有「我的关注」勾选框');
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-myfollow-edit'), 'CI 页签应有「编辑」按钮');
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-run-7') && findNodeByTestId(tree, 'wb-cicd-run-8'), '未勾选关注时应展示全部构建记录');
+
+  findNodeByTestId(tree, 'wb-cicd-myfollow-edit').props.onClick();
+  tree = rerender();
+  const modal = findNodeByTestId(tree, 'wb-cicd-myfollow-modal');
+  assert.ok(modal, '点击编辑应弹出「编辑我的关注」弹框');
+  const modalText = JSON.stringify(modal);
+  assert.equal(modalText.includes('搜'), false, '关注编辑弹框不需要搜索框');
+  findNodeByTestId(tree, 'wb-cicd-myfollow-add').props.onClick();
+  tree = rerender();
+  const modalTextWithRow = JSON.stringify(findNodeByTestId(tree, 'wb-cicd-myfollow-modal'));
+  assert.ok(modalTextWithRow.includes('请选择系统') && modalTextWithRow.includes('请选择子系统'), '未选择时应展示灰色 placeholder');
+  const systemSelect = findNodeByTestId(tree, 'wb-cicd-myfollow-row-system-0');
+  const subSelect = findNodeByTestId(tree, 'wb-cicd-myfollow-row-sub-0');
+  assert.equal(subSelect.props.disabled, true, '未选择系统前子系统下拉应禁用');
+  const systemLabels = collect(systemSelect.children, (n) => n.type === 'option').map((n) => n.children[0]);
+  assert.ok(systemLabels.includes('WLT-零售渠道电子中台'), `系统下拉格式应为 code-name，实际：${JSON.stringify(systemLabels)}`);
+  assert.equal(systemLabels.includes(sysId), false, '系统下拉不应展示 32 位 UUID');
+  systemSelect.props.onChange({ target: { value: sysId } });
+  tree = rerender();
+  const subOptions = collect(findNodeByTestId(tree, 'wb-cicd-myfollow-row-sub-0').children, (n) => n.type === 'option').map((n) => n.props.value);
+  assert.ok(subOptions.includes('all') && subOptions.includes('WLT.wealth-web'), '子系统下拉应提供「全部子系统」与英文 code');
+  findNodeByTestId(tree, 'wb-cicd-myfollow-row-sub-0').props.onChange({ target: { value: 'WLT.wealth-web' } });
+  tree = rerender();
+  findNodeByTestId(tree, 'wb-cicd-myfollow-add').props.onClick();
+  tree = rerender();
+  findNodeByTestId(tree, 'wb-cicd-myfollow-row-system-1').props.onChange({ target: { value: otherSysId } });
+  tree = rerender();
+  findNodeByTestId(tree, 'wb-cicd-myfollow-save').props.onClick();
+  tree = rerender();
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-myfollow-modal'), null, '保存后应关闭编辑弹框');
+  findNodeByTestId(tree, 'wb-cicd-myfollow-check').props.onChange({ target: { checked: true } });
+  tree = rerender();
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-run-7'), '勾选关注后应保留命中的 CI 构建记录');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-run-8'), null, '勾选关注后应过滤掉未关注的 CI 构建记录');
+
+  const releaseTab = collect(tree, (n) => n.type === 'button' && JSON.stringify(n.children ?? []).includes('测试发版'))[0];
+  releaseTab.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  tree = rerender();
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-myfollow-check'), '测试发版页签刷新按钮前应有「我的关注」勾选框');
+  assert.equal(findNodeByTestId(tree, 'wb-cicd-myfollow-check').props.checked, true, '两个页签应共享「我的关注」勾选状态');
+  assert.ok(findNodeByTestId(tree, `wb-cicd-release-card-${'a'.repeat(32)}`), '测试发版应保留关注的发版记录');
+  assert.equal(findNodeByTestId(tree, `wb-cicd-release-card-${'b'.repeat(32)}`), null, '测试发版应过滤掉未关注的发版记录');
+  treeHarness.unmountAll();
+  for (const disposer of ctx.effects) {
+    if (typeof disposer === 'function') disposer();
+  }
+});
+
+test('client CICD: CI list uses two-step query (artifacts, trigger and branch backfill)', async () => {
+  const source = readFileSync(CLIENT_PATH, 'utf8');
+  const treeHarness = createTreeHooksHarness();
+  const fetchCalls = [];
+  const makeRun = (buildNum, lineId, startTime) => ({
+    buildNum,
+    teamId: 'team-1',
+    state: 'FINISHED',
+    result: 'SUCCESS',
+    // 真实后端 BASIC_METRICS 缺 triggerInfo/gitBranchName/gitCommitId 落库列，方案 X 后由第二步回填
+    triggerInfo: { content: '', url: '' },
+    startTime,
+    durationInMillis: 60000,
+    gitBranchName: '',
+    gitCommitId: '',
+    artifacts: [], // 方案 X：team/build/runs 不返回制品
+    foundFailureCauses: [],
+    subSystemCode: 'DEMO.demo-web',
+    systemCode: 'DEMO',
+    subSystemId: 'sub-1',
+    pipelineType: 'CI',
+    pipelineName: 'demo-web 构建',
+    lineId,
+  });
+
+  const { plugin } = loadClientModule(source, {
+    hooksRuntime: treeHarness.hooksRuntime,
+    fetchImpl: async (url) => {
+      fetchCalls.push(url);
+      if (url.includes('/bootstrap')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            ready: true,
+            isLoopbackEndpoint: false,
+            profile: { loginCode: '000001', name: '示例用户1', defaultTeamId: '', teams: [] },
+            activeTeam: { id: 'team-1', name: '分队A' },
+            preferences: {
+              rolePreset: 'req_mgr',
+              visibleBoards: ['requirement'],
+              boardOrder: ['requirement'],
+              visibleDomains: ['requirement', 'cicd'],
+              domainOrder: ['requirement', 'cicd', 'project', 'dev', 'efficiency', 'test'],
+              activeTeamId: 'team-1',
+            },
+          }),
+        };
+      }
+      if (url.includes('/summary')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, todos: { totalCount: 0, categories: {} }, boards: {} }) };
+      }
+      if (url.includes('/requirements')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, requirements: { items: [] }, stories: { items: [] } }) };
+      }
+      if (url.includes('/cicd/ci/pipelines')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            kind: 'ci',
+            envs: ['CI'],
+            items: [],
+            runs: [
+              makeRun(7, 'line-1', '2026-12-22 11:21:19'),
+              makeRun(8, 'line-2', '2026-12-22 10:00:00'),
+              makeRun(9, 'line-3', '2026-12-22 09:00:00'),
+            ],
+            total: 3,
+            page: 1,
+            size: 10,
+            partialErrors: [],
+          }),
+        };
+      }
+      if (url.includes('/cicd/ci/runs')) {
+        const u = new URL(url, 'http://127.0.0.1:48388');
+        const lineId = u.searchParams.get('lineId');
+        if (lineId === 'line-3') {
+          return { ok: false, status: 500, json: async () => ({ error: { message: 'extras unavailable' } }) };
+        }
+        // 同一接口只调一次，一次返回触发人/分支/提交与制品；line-1 延迟用于验证异步回填
+        if (lineId === 'line-1') await new Promise((r) => setTimeout(r, 150));
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            lineId,
+            items: lineId === 'line-1'
+              ? [{
+                buildNum: 7,
+                triggerInfo: { content: 'start by 000099-张三', url: 'https://ci.example/job/demo/7/' },
+                gitBranchName: 'master',
+                gitCommitId: 'deadbeef',
+                artifacts: [{ name: 'demo.jar', size: '2097152', path: 'out/demo.jar', downlodaPath: '/tmp/demo.jar' }],
+              }]
+              : [{
+                buildNum: 8,
+                triggerInfo: { content: 'Started by timer', url: '' },
+                gitBranchName: 'release_20991212',
+                gitCommitId: 'cafebabe',
+                artifacts: [],
+              }],
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true, items: [] }) };
+    },
+  });
+
+  const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
+  plugin.apply(ctx);
+  const tabSlot = ctx.registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
+  const rerender = () => treeHarness.renderTree(tabSlot.component({ sessionId: 'sess-cicd-two-step' }));
+  rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  let tree = rerender();
+  const collect = (node, pred, acc = []) => {
+    if (!node || typeof node !== 'object') return acc;
+    if (Array.isArray(node)) { for (const item of node) collect(item, pred, acc); return acc; }
+    if (pred(node)) acc.push(node);
+    if (node.children) collect(node.children, pred, acc);
+    return acc;
+  };
+  const cicdTab = collect(tree, (n) => n.type === 'button' && JSON.stringify(n.children ?? []).includes('交付（CICD）'))[0];
+  cicdTab.props.onClick();
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 30));
+  tree = rerender();
+  await new Promise((r) => setTimeout(r, 20));
+  tree = rerender();
+
+  const pipelineUrl = fetchCalls.find((u) => u.includes('/cicd/ci/pipelines'));
+  assert.ok(pipelineUrl, '第一步应查询 team/build/runs 构建历史');
+  const pipelineParams = new URL(pipelineUrl, 'http://127.0.0.1:48388').searchParams;
+  assert.ok(pipelineParams.get('startTimeFrom') && pipelineParams.get('startTimeTo'), '第一步默认传最近 7 天时间窗口');
+  assert.equal(pipelineParams.has('env'), false, '第一步默认不传 env');
+  const pendingRun7 = JSON.stringify(findNodeByTestId(tree, 'wb-cicd-run-7'));
+  assert.equal(pendingRun7.includes('start by 000099-张三'), false, '补查完成前触发人应为空');
+  assert.ok(pendingRun7.includes('制品 查询中…'), `制品未查完前应显示查询中，实际：${pendingRun7}`);
+  await new Promise((r) => setTimeout(r, 190));
+  tree = rerender();
+  const extraUrls = fetchCalls.filter((u) => u.includes('/cicd/ci/runs'));
+  assert.equal(extraUrls.length, 3, '第二步应按 lineId 去重、同一接口只调用一次');
+  assert.ok(extraUrls.every((u) => !u.includes('skipArtifacts')), '不得传入后端未支持的入参');
+  assert.ok(extraUrls.every((u) => u.includes('limit=10')), '第二步应按 lineId 以 limit=10 拉 job/runs');
+  assert.ok(extraUrls.some((u) => u.includes('lineId=line-1')) && extraUrls.some((u) => u.includes('lineId=line-2')),
+    '第二步应覆盖当前页全部 lineId');
+  assert.ok(fetchCalls.indexOf(pipelineUrl) < fetchCalls.indexOf(extraUrls[0]), '应先查主列表再补查字段');
+  const run7 = JSON.stringify(findNodeByTestId(tree, 'wb-cicd-run-7'));
+  const run8 = JSON.stringify(findNodeByTestId(tree, 'wb-cicd-run-8'));
+  const run9 = JSON.stringify(findNodeByTestId(tree, 'wb-cicd-run-9'));
+  assert.ok(run7.includes('start by 000099-张三') && run7.includes('master') && run7.includes('deadbeef'),
+    `阶段 A 应先回填触发人、分支与提交，实际：${run7}`);
+  assert.ok(run8.includes('Started by timer') && run8.includes('release_20991212') && run8.includes('cafebabe'),
+    `阶段 A 应先回填触发人、分支与提交，实际：${run8}`);
+  assert.ok(run7.includes('制品 demo.jar · 2.00 MB'), `阶段 B 应回填具体制品，实际：${run7}`);
+  assert.ok(run8.includes('制品 无制品'), '查询成功且确无制品时才显示「无制品」');
+  assert.ok(run9.includes('制品 查询失败'), '查询失败应显示「查询失败」而非「无制品」');
+  const firstRow = findNodeByTestId(tree, 'wb-cicd-run-7').children[0];
+  assert.equal(firstRow.children.length, 2, '第一行应分左右两栏');
+  const leftCell = JSON.stringify(firstRow.children[0]);
+  const rightCell = JSON.stringify(firstRow.children[1]);
+  assert.ok(leftCell.includes('DEMO.demo-web') && !leftCell.includes('#7'),
+    `第一行左上角应为子系统，实际：${leftCell}`);
+  assert.ok(rightCell.includes('#7') && rightCell.indexOf('#7') < rightCell.indexOf('成功')
+    && rightCell.indexOf('成功') < rightCell.indexOf('1m'),
+  `第一行右上角应依次为构建号、状态、耗时，实际：${rightCell}`);
+  const secondRow = findNodeByTestId(tree, 'wb-cicd-run-7').children[1];
+  assert.equal(secondRow.props.className, 'heluo-wb-cicd-meta');
+  const [timeCell, , typePill, branchPill, commitCell] = secondRow.children;
+  assert.ok(timeCell.children[0].includes('start by 000099-张三'), '次行应先展示触发时间与触发人');
+  assert.ok(typePill.props.className === 'heluo-wb-cicd-pill' && typePill.children[0] === 'CI',
+    `流水线类型应为浅蓝底 pill，实际：${JSON.stringify(typePill)}`);
+  assert.ok(branchPill.props.className === 'heluo-wb-cicd-pill heluo-wb-cicd-branch' && branchPill.children[0] === 'master',
+    `代码分支应为浅蓝底蓝字 pill，实际：${JSON.stringify(branchPill)}`);
+  assert.equal(commitCell.children[0], 'deadbee', '提交 ID 应只显示前 7 位短 ID');
+  assert.equal(commitCell.props.title, 'deadbeef', '短 ID 应保留完整提交 ID 作为 title');
+  assert.ok(source.includes('.heluo-wb-cicd-subtabs .heluo-wb-subtab:not(.active){background:color-mix'),
+    'CI/CD/测试发版二级页签未选中态应有灰色底色');
+  assert.ok(source.includes('.heluo-wb-cicd-pill.heluo-wb-cicd-branch{color:var(--wb-blue)}'),
+    '代码分支字体应为蓝色');
+  assert.ok(source.includes('.heluo-wb-cicd-qline{display:flex;flex-wrap:wrap;'),
+    '查询行应允许窄屏换行而非挤压日期输入框');
+  assert.ok(source.includes('.heluo-wb-cicd-pill.date-range .heluo-wb-cicd-date-input{flex:0 0 118px;min-width:118px;width:118px;max-width:118px}'),
+    '申请日期的两个原生日期框应固定 118px，完整显示开始与结束年月日');
+  assert.ok(source.includes('.heluo-wb-myfollow-edit{height:25px;padding:0 7px;border:1px solid var(--wb-blue-border)'),
+    '「我的关注」编辑按钮应为蓝色');
+  treeHarness.unmountAll();
+  for (const disposer of ctx.effects) {
+    if (typeof disposer === 'function') disposer();
+  }
 });

@@ -5166,7 +5166,7 @@ test('交付（CICD）域：测试发版时间段默认昨天到今天/下拉分
         const u = new URL(url, 'http://127.0.0.1:48388');
         const page = Number(u.searchParams.get('page') || 1);
         const items = page === 1
-          ? [{ ...releaseRecord, applyId: 'a'.repeat(32) }, { ...releaseRecord, applyId: 'b'.repeat(32), deployStatusFlag: '2', deployStatus: '部署失败' }]
+          ? [{ ...releaseRecord, applyId: 'a'.repeat(32) }, { ...releaseRecord, applyId: 'b'.repeat(32), deployVersion: '2.0.0', applyTime: '2025-09-04 11:00:00', deployStatusFlag: '2', deployStatus: '部署失败' }]
           : [{ ...releaseRecord, applyId: 'c'.repeat(32) }];
         return { ok: true, status: 200, json: async () => ({ ok: true, items, total: 3, page, size: 5 }) };
       }
@@ -5421,6 +5421,8 @@ test('交付（CICD）域：测试发版时间段默认昨天到今天/下拉分
     '制品信息最多提供最新 3 个制品选项（加一项请选择占位）');
   assert.equal(artifactSelect.props.value, artifactSelect.children[1].props.value,
     '制品信息应默认选中最新制品');
+  assert.equal(artifactSelect.children[1].props.value, '2.0.0',
+    '制品信息应按字符串时间倒序选中最新制品');
   for (const removed of ['heluo-wb-draft-key', '只读参考（不可修改）', 'FDOP1701 / DopDeploy 核心参数', 'FDOP1701 flowData.params（按历史归档动态展示）', '关联构建', '紧急（01）', '常规（02）', '填入对话草稿箱']) {
     assert.equal(draftModalText.includes(removed), false, `草稿对话框不应显示 ${removed}`);
   }
@@ -5438,6 +5440,8 @@ test('交付（CICD）域：测试发版时间段默认昨天到今天/下拉分
   assert.equal(submitBody.deploy.codeBase, 'git/demo');
   assert.equal(submitBody.deploy.codeSub, 'release_demo');
   assert.equal(submitBody.deploy.deployType, '02');
+  assert.equal(submitBody.deploy.deployVersion, artifactSelect.props.value,
+    '未手动修改制品时，提交载荷应与弹框默认最新制品一致');
   assert.equal(submitBody.deploy.applyUserCode, '000099', '提交申请人编码应为当前用户');
   assert.equal(submitBody.deploy.applyUserName, '当前用户甲', '提交申请人姓名应为当前用户');
   assert.equal(submitBody.params.userName, '当前用户甲', '提交参数 userName 应为当前用户');

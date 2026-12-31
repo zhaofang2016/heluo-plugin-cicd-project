@@ -15873,11 +15873,18 @@ ${CFG_CSS}`;
 
     /** 组装「制品信息」候选项：按时间倒序取最新的 3 个制品，默认选中最新一个。 */
     function cicdBuildArtifactOptions(record, detail, releaseItems) {
+      const parseTs = (v) => {
+        if (v === null || v === undefined || v === '') return 0;
+        const n = Number(v);
+        if (Number.isFinite(n) && n > 0) return n;
+        const parsed = Date.parse(String(v).replace(' ', 'T'));
+        return Number.isFinite(parsed) ? parsed : 0;
+      };
       const candidates = [];
       const push = (value, label, ts) => {
         const v = String(value ?? '').trim();
         if (!v || candidates.some((c) => c.value === v)) return;
-        candidates.push({ value: v, label: String(label ?? v).trim() || v, ts: Number(ts) || 0 });
+        candidates.push({ value: v, label: String(label ?? v).trim() || v, ts: parseTs(ts) });
       };
       for (const art of (Array.isArray(detail?.artifacts) ? detail.artifacts : [])) {
         push(art?.deployVersion || art?.version || art?.name, art?.name || art?.deployVersion || art?.version, art?.createTime || art?.startTime);
@@ -15978,8 +15985,8 @@ ${CFG_CSS}`;
     }
 
     /** 按 flowData.json 的 fdop1701Data 结构组装 FDOP1701/start 提交参数，覆盖草稿中用户调整过的字段。 */
-    function cicdBuildReleaseSubmitPayload(record, detail, values, currentUser) {
-      const model = cicdBuildReleaseDraftModel(record, detail, undefined, currentUser);
+    function cicdBuildReleaseSubmitPayload(record, detail, values, currentUser, releaseItems) {
+      const model = cicdBuildReleaseDraftModel(record, detail, releaseItems, currentUser);
       const chosen = values && typeof values === 'object' ? values : {};
       const pickField = (field, prefix) => {
         const key = `${prefix}:${field.key}`;
@@ -16213,7 +16220,7 @@ ${CFG_CSS}`;
         setSubmitting(true);
         setSubmitError('');
         try {
-          const payload = cicdBuildReleaseSubmitPayload(record, detail, values, currentUser);
+          const payload = cicdBuildReleaseSubmitPayload(record, detail, values, currentUser, releaseItems);
           const res = await workbenchApi.submitTestRelease(payload);
           onClose?.();
           const suffix = res?.data !== null && res?.data !== undefined ? `（返回 ${res.data}）` : '';

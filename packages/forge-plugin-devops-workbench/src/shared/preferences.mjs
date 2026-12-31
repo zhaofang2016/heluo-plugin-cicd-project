@@ -9,7 +9,7 @@ import { ERROR_CODES, WorkbenchError } from './errors.mjs';
 
 export const BOARD_KEYS = Object.freeze(['requirement', 'implementation', 'project']);
 export const DOMAIN_KEYS = Object.freeze(['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight']);
-export const DEFAULT_VISIBLE_DOMAINS = Object.freeze(['requirement', 'cicd', 'dev', 'delivery', 'insight']);
+export const DEFAULT_VISIBLE_DOMAINS = Object.freeze(['requirement', 'cicd', 'dev', 'insight']);
 export const LEGACY_DOMAIN_ALIASES = Object.freeze({
   efficiency: 'insight',
 });

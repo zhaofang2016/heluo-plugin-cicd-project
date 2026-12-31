@@ -246,18 +246,18 @@ test('config & resolveEnvConfig support optional EKB config, built-in functional
   rtMerged.dispose();
 });
 
-test('workbench domain preferences expose requirement/cicd/dev/delivery/insight by default while keeping 7-domain schema, legacy efficiency migration, and preset store upgrade', async () => {
+test('workbench domain preferences expose requirement/cicd/dev/insight by default while keeping 7-domain schema, legacy efficiency migration, and preset store upgrade', async () => {
   assert.deepEqual([...DOMAIN_KEYS], ['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight']);
   assert.equal(LEGACY_DOMAIN_ALIASES.efficiency, 'insight');
-  assert.deepEqual([...DEFAULT_VISIBLE_DOMAINS], ['requirement', 'cicd', 'dev', 'delivery', 'insight']);
-  assert.deepEqual([...DEFAULT_PREFERENCES.visibleDomains], ['requirement', 'cicd', 'dev', 'delivery', 'insight']);
+  assert.deepEqual([...DEFAULT_VISIBLE_DOMAINS], ['requirement', 'cicd', 'dev', 'insight']);
+  assert.deepEqual([...DEFAULT_PREFERENCES.visibleDomains], ['requirement', 'cicd', 'dev', 'insight']);
   assert.deepEqual([...DEFAULT_PREFERENCES.domainOrder], ['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight']);
 
   for (const presetKey of ['biz_mgr', 'req_mgr', 'dev_owner', 'tech_lead']) {
     assert.deepEqual(
       ROLE_PRESETS[presetKey].visibleDomains,
-      ['requirement', 'cicd', 'dev', 'delivery', 'insight'],
-      `${presetKey} 默认展示需求、交付（CICD）、研发、交付、洞察五域`,
+      ['requirement', 'cicd', 'dev', 'insight'],
+      `${presetKey} 默认展示需求、交付（CICD）、研发、洞察四域`,
     );
     assert.equal(ROLE_PRESETS[presetKey].domainOrder.length, 7, `${presetKey} 保留 7 域排序兼容全周期扩展`);
   }
@@ -285,7 +285,7 @@ test('workbench domain preferences expose requirement/cicd/dev/delivery/insight 
   assert.throws(() => validatePreferencesPatch({ visibleDomains: ['requirement', 'unknown'] }), /未定义标识/);
 
   const switchedToPreset = validatePreferencesPatch({ rolePreset: 'dev_owner' }, legacyLoaded);
-  assert.deepEqual(switchedToPreset.visibleDomains, ['requirement', 'cicd', 'dev', 'delivery', 'insight']);
+  assert.deepEqual(switchedToPreset.visibleDomains, ['requirement', 'cicd', 'dev', 'insight']);
 
   // 持久化存储读取：早期单域收敛期保存的内置预设自动升级至最新 4 域，custom 手工选择原样保留
   const persisted = new Map([
@@ -299,7 +299,7 @@ test('workbench domain preferences expose requirement/cicd/dev/delivery/insight 
     },
   });
   const upgradedPreset = await store.get('user-preset');
-  assert.deepEqual(upgradedPreset.visibleDomains, ['requirement', 'cicd', 'dev', 'delivery', 'insight']);
+  assert.deepEqual(upgradedPreset.visibleDomains, ['requirement', 'cicd', 'dev', 'insight']);
   assert.equal(upgradedPreset.activeTeamId, 'team-01');
 
   const preservedCustom = await store.get('user-custom');

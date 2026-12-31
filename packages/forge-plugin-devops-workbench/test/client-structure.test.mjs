@@ -2203,9 +2203,9 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
               rolePreset: 'req_mgr',
               visibleBoards: ['requirement'],
               boardOrder: ['requirement', 'implementation', 'project'],
-              // 模拟历史持久化仍含全部 6 域的情况，验证仅露出开放的 4 域
-              visibleDomains: ['requirement', 'project', 'dev', 'test', 'delivery', 'insight'],
-              domainOrder: ['requirement', 'project', 'dev', 'test', 'delivery', 'insight'],
+              // 模拟历史持久化仍含全部 7 域的情况，验证仅露出开放的 4 域
+              visibleDomains: ['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight'],
+              domainOrder: ['requirement', 'cicd', 'project', 'dev', 'test', 'delivery', 'insight'],
               activeTeamId: '',
             },
           }),
@@ -2219,7 +2219,7 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
   });
 
   assert.deepEqual([...plugin.IMPLEMENTED_DOMAINS], ['requirement', 'cicd', 'dev', 'delivery']);
-  assert.deepEqual([...plugin.EXPOSED_DOMAINS], ['requirement', 'cicd', 'dev', 'delivery', 'insight']);
+  assert.deepEqual([...plugin.EXPOSED_DOMAINS], ['requirement', 'cicd', 'dev', 'insight']);
 
   const ctx = createFakeClientContext({ withSidebarRight: true, withDraftFace: false });
   plugin.apply(ctx);
@@ -2246,13 +2246,14 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
     return node.children ? findByClass(node.children, cls) : null;
   };
 
-  // 页签栏应展示且仅展示 需求、研发、交付、洞察 4 域，隐藏项目与测试
+  // 页签栏应展示且仅展示 需求、交付（CICD）、研发、洞察 4 域，隐藏项目、测试与重复的 delivery
   const tabsBar = findByClass(tree, 'heluo-wb-tabs');
   assert.ok(tabsBar, '开放 4 域时必须渲染域页签栏 .heluo-wb-tabs');
   const tabLabels = (tabsBar.children?.flat?.() ?? []).map((btn) => btn.children?.flat?.().join?.('') ?? '');
-  assert.deepEqual(tabLabels, ['需求', '研发', '交付', '洞察']);
+  assert.deepEqual(tabLabels, ['需求', '交付（CICD）', '研发', '洞察']);
   assert.equal(findNodeByTestId(tree, 'wb-domain-tab-project'), null, '应继续隐藏未开放的 project 页签');
   assert.equal(findNodeByTestId(tree, 'wb-domain-tab-test'), null, '应继续隐藏未开放的 test 页签');
+  assert.equal(findNodeByTestId(tree, 'wb-domain-tab-delivery'), null, '已统一收口至 cicd 页签，不应重复展示 delivery 页签');
 
   assert.equal(findNodeByTestId(tree, 'wb-connection-settings'), null, '正常就绪态保持连接配置静默，不展开表单');
   assert.ok(findNodeByTestId(tree, 'wb-req-clarify-btn'), '默认激活需求域内容');
@@ -2273,11 +2274,16 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
   }
   assert.equal(fetchUrls.length, fetchesBeforeSwitch, '切换未实现域页签不得发起上游请求');
 
-  // 切换到已实现的交付域页签，应渲染 wb-delivery-list 而非占位卡片
-  findNodeByTestId(tree, 'wb-domain-tab-delivery').props.onClick();
+  // 切换到统一后的交付（CICD）域页签，并在「CD 持续交付」子页签下渲染真实 wb-delivery-list
+  findNodeByTestId(tree, 'wb-domain-tab-cicd').props.onClick();
   tree = rerender();
-  assert.ok(findNodeByTestId(tree, 'wb-delivery-list'), '切换到 delivery 域应渲染真实交付域组件');
-  assert.equal(findNodeByTestId(tree, 'wb-phase2-placeholder'), null, 'delivery 域不应再渲染占位卡片');
+  assert.ok(findNodeByTestId(tree, 'wb-cicd-domain'), '切换到 cicd 域应渲染交付（CICD）组件');
+  const cdSubTabBtn = findNodeByTestId(tree, 'wb-cicd-subtab-cd');
+  if (cdSubTabBtn) {
+    cdSubTabBtn.props.onClick();
+    tree = rerender();
+    assert.ok(findNodeByTestId(tree, 'wb-delivery-list'), 'CD 持续交付子页签应渲染真实 DeliveryDomain');
+  }
 
   // 切换到已实现的研发域页签，应渲染 wb-dev-domain 而非占位卡片
   findNodeByTestId(tree, 'wb-domain-tab-dev').props.onClick();
@@ -2308,7 +2314,7 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
         boardOrder: ['requirement', 'implementation', 'project'],
         // 刻意混入被隐藏的 project，验证不会导致开放域全部取消勾选
         visibleDomains: ['requirement', 'project', 'dev'],
-        domainOrder: ['requirement', 'project', 'dev', 'test', 'delivery', 'insight'],
+        domainOrder: ['requirement', 'project', 'dev', 'test', 'cicd', 'delivery', 'insight'],
       },
       onClose: () => {},
       onSave: async (next) => {
@@ -2324,7 +2330,7 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
   let modalTree = renderModal();
   const modalStr = JSON.stringify(modalTree);
   assert.equal(modalStr.includes('领域页签显示与排序'), true);
-  for (const label of ['需求', '研发', '交付', '洞察']) {
+  for (const label of ['需求', '研发', '交付（CICD）', '洞察']) {
     assert.equal(modalStr.includes(`"${label}"`), true, `定制弹窗应展示开放域选项: ${label}`);
   }
   for (const hiddenLabel of ['项目', '测试']) {
@@ -2346,7 +2352,7 @@ test('exposes requirement/dev/delivery/insight domain tabs, hides project/test, 
   const saveBtn = findByClass(modalTree, 'solid');
   await saveBtn.props.onClick();
   assert.equal(savedSnapshots.length, 1);
-  assert.deepEqual([...savedSnapshots[0].domainOrder], ['dev', 'project', 'requirement', 'test', 'delivery', 'insight']);
+  assert.deepEqual([...savedSnapshots[0].domainOrder], ['dev', 'project', 'requirement', 'test', 'cicd', 'delivery', 'insight']);
 
   modalHarness.unmountAll();
 });

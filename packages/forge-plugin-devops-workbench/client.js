@@ -1972,7 +1972,7 @@ ${CFG_CSS}`;
       { key: 'project', label: '项目', phase1: false, exposed: false },
       { key: 'dev', label: '研发', phase1: true, exposed: true },
       { key: 'test', label: '测试', phase1: false, exposed: false },
-      { key: 'delivery', label: '交付', phase1: true, exposed: true },
+      { key: 'delivery', label: '交付', phase1: true, exposed: false },
       { key: 'insight', label: '洞察', phase1: false, exposed: true },
     ];
     const IMPLEMENTED_DOMAINS = Object.freeze(DOMAIN_TABS.filter((d) => d.phase1).map((d) => d.key));
@@ -10951,6 +10951,7 @@ ${CFG_CSS}`;
       onLoadingChange,
       onDeliverDraft,
       brandLabels = DEFAULT_BRAND_LABELS,
+      embedded = false,
     }) {
       const dopLabel = brandLabels?.dopPlatformName || 'DOP';
       const [subTab, setSubTab] = useState('cd');
@@ -11227,30 +11228,32 @@ ${CFG_CSS}`;
 
       const fmtClock = (ts) => (ts ? new Date(ts).toLocaleTimeString('zh-CN', { hour12: false }) : '--');
 
-      const subTabsBar = h(
-        'div',
-        { className: 'heluo-wb-delivery-subtabs', role: 'tablist', 'aria-label': '交付子模块' },
-        ...DELIVERY_SUBTABS.map((tab) =>
-          h(
-            'button',
-            {
-              key: tab.key,
-              type: 'button',
-              role: 'tab',
-              'aria-selected': subTab === tab.key,
-              className: `heluo-wb-delivery-subtab${subTab === tab.key ? ' active' : ''}`,
-              onClick: () => {
-                setSubTab(tab.key);
-                if (tab.key !== 'cd') {
-                  setActiveGroup(null);
-                  setDetailData(null);
-                  setSelKey('');
-                }
+      const subTabsBar = embedded
+        ? null
+        : h(
+          'div',
+          { className: 'heluo-wb-delivery-subtabs', role: 'tablist', 'aria-label': '交付子模块' },
+          ...DELIVERY_SUBTABS.map((tab) =>
+            h(
+              'button',
+              {
+                key: tab.key,
+                type: 'button',
+                role: 'tab',
+                'aria-selected': subTab === tab.key,
+                className: `heluo-wb-delivery-subtab${subTab === tab.key ? ' active' : ''}`,
+                onClick: () => {
+                  setSubTab(tab.key);
+                  if (tab.key !== 'cd') {
+                    setActiveGroup(null);
+                    setDetailData(null);
+                    setSelKey('');
+                  }
+                },
               },
-            },
-            tab.label,
-          )),
-      );
+              tab.label,
+            )),
+        );
 
       // CI / 测试发版占位视图
       if (subTab !== 'cd') {
@@ -11390,7 +11393,35 @@ ${CFG_CSS}`;
             h('div', { className: 'heluo-wb-delivery-kv' }, h('div', { className: 'heluo-wb-delivery-kv-k' }, '环境'), h('div', { className: 'heluo-wb-delivery-kv-v' }, activeGroup.envGroupName || '--')),
             h('div', { className: 'heluo-wb-delivery-kv' }, h('div', { className: 'heluo-wb-delivery-kv-k' }, '上线日期'), h('div', { className: 'heluo-wb-delivery-kv-v' }, deliveryFormatYmd(activeGroup.onlineDate))),
             h('div', { className: 'heluo-wb-delivery-kv' }, h('div', { className: 'heluo-wb-delivery-kv-k' }, '创建时间'), h('div', { className: 'heluo-wb-delivery-kv-v' }, activeGroup.createDate || '--')),
-            h('div', { className: 'heluo-wb-delivery-kv' }, h('div', { className: 'heluo-wb-delivery-kv-k' }, '制品 / 版本'), h('div', { className: 'heluo-wb-delivery-kv-v', title: activeGroup.artifactName || '--' }, activeGroup.artifactName || '--')),
+            h(
+              'div',
+              { className: 'heluo-wb-delivery-kv' },
+              h('div', { className: 'heluo-wb-delivery-kv-k' }, '制品 / 版本'),
+              activeGroup.packageUrl && activeGroup.artifactName
+                ? h(
+                  'div',
+                  { className: 'heluo-wb-delivery-kv-v' },
+                  h(
+                    'a',
+                    {
+                      href: sanitizePortalHref(activeGroup.packageUrl) || '#',
+                      target: '_blank',
+                      rel: 'noopener noreferrer',
+                      className: 'heluo-wb-delivery-artifact-link',
+                      style: { maxWidth: '100%' },
+                      title: `点击下载制品：${activeGroup.artifactName}`,
+                      onClick: (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openExternalUrl(activeGroup.packageUrl);
+                      },
+                    },
+                    activeGroup.artifactName,
+                    ' ↓',
+                  ),
+                )
+                : h('div', { className: 'heluo-wb-delivery-kv-v', title: activeGroup.artifactName || '--' }, activeGroup.artifactName || '--'),
+            ),
           ),
           ...reqs.map((req) => {
             const reqOpen = !closedReqs[req.id];
@@ -16172,7 +16203,15 @@ ${CFG_CSS}`;
       );
     }
 
-    function CicdDomain({ brandLabels, onStagePrompt, onNotify, activeTeam }) {
+    function CicdDomain({
+      brandLabels,
+      onStagePrompt,
+      onNotify,
+      activeTeam,
+      refreshToken = 0,
+      onLoadingChange,
+      onDeliverDraft,
+    }) {
       const rootRef = useRef(null);
       const stagePrompt = typeof onStagePrompt === 'function' ? onStagePrompt : () => {};
       const notify = typeof onNotify === 'function' ? onNotify : () => {};
@@ -16926,20 +16965,13 @@ ${CFG_CSS}`;
         );
       };
 
-      const renderCd = () => h(
-        React.Fragment,
-        null,
-        h(
-          'div',
-          { className: 'heluo-wb-cicd-note', 'data-testid': 'wb-cicd-cd-placeholder' },
-          'CD 持续交付页签为脱敏占位演示：当前版本仅提供 CD 流水线构建记录查询工具（forge_workbench_cd_pipeline_records），节点与日志暂不接真实数据，页面不展示合成日志。',
-        ),
-        h(
-          'div',
-          { className: 'heluo-wb-cicd-note' },
-          '只读视图：不提供重跑、终止、发布与回滚操作；所有写操作须由用户确认后交给 AI 执行。',
-        ),
-      );
+      const renderCd = () => h(DeliveryDomain, {
+        embedded: true,
+        refreshToken,
+        onLoadingChange,
+        onDeliverDraft,
+        brandLabels,
+      });
 
       const renderReleaseDetail = () => {
         const backButton = h(
@@ -17561,6 +17593,10 @@ ${CFG_CSS}`;
           activeTeam: ctx.activeTeam,
           onStagePrompt: ctx.onStagePrompt,
           onNotify: ctx.onNotify,
+          refreshToken: ctx.devRefreshToken,
+          onLoadingChange: ctx.setDomainLoading,
+          onDeliverDraft: ctx.handleDeliverDraftDirect,
+          brandLabels: ctx.brandLabels,
         });
       },
     };
@@ -18659,7 +18695,7 @@ ${CFG_CSS}`;
       const [domainLoading, setDomainLoading] = useState(false);
 
       useEffect(() => {
-        if (activeDomain !== 'dev' && activeDomain !== 'delivery') setDomainLoading(false);
+        if (activeDomain !== 'dev' && activeDomain !== 'delivery' && activeDomain !== 'cicd') setDomainLoading(false);
       }, [activeDomain]);
 
       const summarySeqRef = useRef(0);

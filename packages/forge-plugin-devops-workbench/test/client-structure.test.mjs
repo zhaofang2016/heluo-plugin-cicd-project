@@ -5098,7 +5098,8 @@ test('交付（CICD）域：测试发版时间段默认昨天到今天/下拉分
     ok: true,
     applyId: releaseRecord.applyId,
     ...releaseRecord,
-    flowParams: { moduleName: 'mall-points', sysChangeIds: '' },
+    flowParams: { moduleName: 'mall-points', sysChangeIds: '', userName: '示例用户1' },
+    params: { moduleName: 'mall-points', sysChangeIds: '', userName: '示例用户1' },
     flowTaskId: 'task-1',
     buildNum: '336',
     buildLineId: 'line-1',
@@ -5139,7 +5140,7 @@ test('交付（CICD）域：测试发版时间段默认昨天到今天/下拉分
             ok: true,
             ready: true,
             isLoopbackEndpoint: false,
-            profile: { loginCode: '000001', name: '示例用户1', defaultTeamId: '', teams: [] },
+            profile: { loginCode: '000099', name: '当前用户甲', defaultTeamId: '', teams: [] },
             activeTeam: { id: 'team-1', name: '分队A' },
             preferences: {
               rolePreset: 'req_mgr',
@@ -5393,17 +5394,33 @@ test('交付（CICD）域：测试发版时间段默认昨天到今天/下拉分
   const draftModal = findNodeByTestId(tree, 'wb-cicd-release-draft-modal');
   assert.ok(draftModal, '点击卡片草稿按钮应打开「新发版草稿」结构化对话框');
   const draftModalText = JSON.stringify(draftModal);
-  for (const kw of ['历史记录', '发版配置', '申请侧自定义参数', '部署环境', '发版类型', '部署类型', '代码库分支', '计划上线日期', '模块名', '系统变更单号', '查看原始参数（核对用）', '提交']) {
+  for (const kw of ['发版配置', '子系统', '申请人', '发布内容类型', '申请侧自定义参数', '部署环境', '发版类型', '部署类型', '代码库分支', '制品信息', '计划上线日期', '模块名', '系统变更单号', '查看原始参数（核对用）', '提交']) {
     assert.ok(draftModalText.includes(kw), `草稿对话框应包含 ${kw}`);
   }
+  assert.equal(draftModalText.includes('历史记录'), false, '历史记录分组应合并进发版配置');
+  assert.equal(draftModalText.includes('部署版本'), false, '部署版本应改名为制品信息');
   assert.ok(findNodeByTestId(draftModal.children, 'wb-draft-base:deployEnv'), '应可编辑部署环境');
   assert.ok(findNodeByTestId(draftModal.children, 'wb-draft-param:moduleName'), '应可编辑申请侧模块名');
-  for (const key of ['releaseScheduleNo', 'planDate', 'codeBase']) {
+  for (const key of ['subsystem', 'applicant', 'contentTypes', 'releaseScheduleNo', 'planDate', 'codeBase', 'releaseTypeId']) {
     const el = findNodeByTestId(draftModal.children, `wb-draft-base:${key}`);
     assert.ok(el && el.type === 'div' && el.props.className === 'heluo-wb-draft-readonly-val',
       `${key} 应以灰色纯文本展示参考值，而不是输入框`);
     assert.equal(el.props.disabled, undefined, `${key} 不应渲染 disabled 输入框`);
   }
+  const applicantVal = findNodeByTestId(draftModal.children, 'wb-draft-base:applicant');
+  assert.ok(JSON.stringify(applicantVal.children).includes('当前用户甲（000099）'),
+    '草稿弹框申请人应自动取当前登录用户');
+  assert.equal(JSON.stringify(applicantVal.children).includes('示例用户1（ex0001）'), false,
+    '草稿弹框申请人不应取历史记录中的用户');
+  const userNameParam = findNodeByTestId(draftModal.children, 'wb-draft-param:userName');
+  assert.ok(userNameParam && userNameParam.props.value === '当前用户甲',
+    '申请侧自定义参数 userName 也应替换为当前用户');
+  const artifactSelect = findNodeByTestId(draftModal.children, 'wb-draft-base:deployVersion');
+  assert.ok(artifactSelect && artifactSelect.type === 'select', '制品信息应为下拉选择框');
+  assert.ok(artifactSelect.children.length >= 2 && artifactSelect.children.length <= 4,
+    '制品信息最多提供最新 3 个制品选项（加一项请选择占位）');
+  assert.equal(artifactSelect.props.value, artifactSelect.children[1].props.value,
+    '制品信息应默认选中最新制品');
   for (const removed of ['heluo-wb-draft-key', '只读参考（不可修改）', 'FDOP1701 / DopDeploy 核心参数', 'FDOP1701 flowData.params（按历史归档动态展示）', '关联构建', '紧急（01）', '常规（02）', '填入对话草稿箱']) {
     assert.equal(draftModalText.includes(removed), false, `草稿对话框不应显示 ${removed}`);
   }
@@ -5421,6 +5438,9 @@ test('交付（CICD）域：测试发版时间段默认昨天到今天/下拉分
   assert.equal(submitBody.deploy.codeBase, 'git/demo');
   assert.equal(submitBody.deploy.codeSub, 'release_demo');
   assert.equal(submitBody.deploy.deployType, '02');
+  assert.equal(submitBody.deploy.applyUserCode, '000099', '提交申请人编码应为当前用户');
+  assert.equal(submitBody.deploy.applyUserName, '当前用户甲', '提交申请人姓名应为当前用户');
+  assert.equal(submitBody.params.userName, '当前用户甲', '提交参数 userName 应为当前用户');
   assert.equal(submitBody.releaseTypeId, 'choose_package');
   assert.ok(submitBody.params && typeof submitBody.params === 'object', '应包含申请侧自定义参数');
   assert.ok(JSON.stringify(tree).includes('已提交测试发版'), '提交成功应展示结果提示');
@@ -6150,8 +6170,12 @@ test('client CICD: CI list uses two-step query (artifacts, trigger and branch ba
     '代码分支字体应为蓝色');
   assert.ok(source.includes('.heluo-wb-cicd-qline{display:flex;flex-wrap:wrap;'),
     '查询行应允许窄屏换行而非挤压日期输入框');
-  assert.ok(source.includes('.heluo-wb-cicd-pill.date-range .heluo-wb-cicd-date-input{flex:0 0 118px;min-width:118px;width:118px;max-width:118px}'),
-    '申请日期的两个原生日期框应固定 118px，完整显示开始与结束年月日');
+  assert.ok(source.includes('.heluo-wb-cicd-pill.date-range{flex:1 1 100%;min-width:0;flex-wrap:wrap;'),
+    '申请日期 pill 应独占一行并允许内部换行，避免窄面板裁掉结束日期');
+  assert.ok(source.includes('.heluo-wb-cicd-date-pair{display:flex;flex:1 1 212px;min-width:0;align-items:center;gap:5px}'),
+    '开始与结束日期应分组包裹，窄屏时整组换行一起展示');
+  assert.ok(source.includes('.heluo-wb-cicd-pill.date-range .heluo-wb-cicd-date-input{flex:1 1 96px;min-width:96px;max-width:none}'),
+    '申请日期的两个原生日期框应可伸缩，完整显示开始与结束年月日');
   assert.ok(source.includes('.heluo-wb-myfollow-edit{height:25px;padding:0 7px;border:1px solid var(--wb-blue-border)'),
     '「我的关注」编辑按钮应为蓝色');
   treeHarness.unmountAll();

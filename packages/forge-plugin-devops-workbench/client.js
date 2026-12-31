@@ -564,17 +564,19 @@ window.__ModuleLoader__.load({
 .heluo-wb-cicd-pill.on{border-color:var(--wb-blue-border);background:var(--wb-blue-soft)}
 .heluo-wb-cicd-pill-label{font-size:11px;color:var(--wb-text-light);white-space:nowrap}
 .heluo-wb-cicd-pill.on .heluo-wb-cicd-pill-label{color:var(--wb-blue)}
-.heluo-wb-cicd-pill.date-range{flex:1 1 320px;min-width:0}
+.heluo-wb-cicd-pill.date-range{flex:1 1 100%;min-width:0;flex-wrap:wrap;height:auto;min-height:28px;padding:2px 8px;row-gap:2px}
 .heluo-wb-cicd-select{
   height:24px;min-width:0;max-width:96px;border:none;background:transparent;color:var(--wb-text);
   font-size:11.5px;font-weight:600;cursor:pointer;outline:none;
 }
 .heluo-wb-cicd-select:focus-visible{outline:2px solid var(--wb-blue);outline-offset:1px}
+.heluo-wb-cicd-date-pair{display:flex;flex:1 1 212px;min-width:0;align-items:center;gap:5px}
 .heluo-wb-cicd-date-input{
-  height:24px;min-width:0;max-width:118px;border:none;background:transparent;color:var(--wb-text);
-  font-family:var(--wb-mono);font-size:11.5px;outline:none;
+  height:24px;min-width:0;border:none;background:transparent;color:var(--wb-text);
+  font-family:inherit;font-size:11.5px;outline:none;
 }
-.heluo-wb-cicd-pill.date-range .heluo-wb-cicd-date-input{flex:0 0 118px;min-width:118px;width:118px;max-width:118px}
+.heluo-wb-cicd-pill.date-range .heluo-wb-cicd-date-input{flex:1 1 96px;min-width:96px;max-width:none}
+.heluo-wb-cicd-pill.date-range .heluo-wb-cicd-date-input::-webkit-calendar-picker-indicator{width:12px;height:12px;flex-shrink:0;opacity:.6;cursor:pointer}
 .heluo-wb-cicd-date-sep{font-size:11px;color:var(--wb-text-light)}
 .heluo-wb-cicd-more{
   width:100%;height:28px;border:1px dashed var(--wb-border);border-radius:var(--dsw-radius-md,8px);
@@ -15869,27 +15871,79 @@ ${CFG_CSS}`;
       jobNumber: '构建号',
     };
 
+    /** 组装「制品信息」候选项：按时间倒序取最新的 3 个制品，默认选中最新一个。 */
+    function cicdBuildArtifactOptions(record, detail, releaseItems) {
+      const candidates = [];
+      const push = (value, label, ts) => {
+        const v = String(value ?? '').trim();
+        if (!v || candidates.some((c) => c.value === v)) return;
+        candidates.push({ value: v, label: String(label ?? v).trim() || v, ts: Number(ts) || 0 });
+      };
+      for (const art of (Array.isArray(detail?.artifacts) ? detail.artifacts : [])) {
+        push(art?.deployVersion || art?.version || art?.name, art?.name || art?.deployVersion || art?.version, art?.createTime || art?.startTime);
+      }
+      for (const art of (Array.isArray(record?.artifacts) ? record.artifacts : [])) {
+        push(art?.deployVersion || art?.version || art?.name, art?.name || art?.deployVersion || art?.version, art?.createTime || art?.startTime);
+      }
+      const sameSystem = (Array.isArray(releaseItems) ? releaseItems : [])
+        .filter((item) => item && (!record?.subSystemCode || item.subSystemCode === record.subSystemCode))
+        .slice()
+        .sort((a, b) => String(b?.applyTime || '').localeCompare(String(a?.applyTime || '')));
+      for (const item of sameSystem) {
+        push(item.deployVersion || item.packageName, item.packageName || item.deployVersion, item.applyTime);
+      }
+      push(record?.deployVersion || record?.packageName, record?.packageName || record?.deployVersion, record?.applyTime);
+      candidates.sort((a, b) => b.ts - a.ts);
+      const latest = candidates.slice(0, 3).map(({ value, label }) => ({ value, label }));
+      return latest.length > 0 ? latest : [{ value: '', label: '待打包生成（最新制品）' }];
+    }
+
+    /** 当前登录用户展示名：优先姓名（工号），与历史记录申请人格式保持一致。 */
+    function cicdCurrentUserText(profile) {
+      const name = String(profile?.name ?? '').trim();
+      const loginCode = String(profile?.loginCode ?? '').trim();
+      if (name) return loginCode ? `${name}（${loginCode}）` : name;
+      return loginCode;
+    }
+
     /** 组装「新发版草稿」的可确认字段模型，字段口径对齐 FDOP1701 / DopDeploy 与 getParams。 */
-    function cicdBuildReleaseDraftModel(record, detail) {
+    function cicdBuildReleaseDraftModel(record, detail, releaseItems, currentUser) {
       const flowParams = detail?.params && typeof detail.params === 'object' ? detail.params : {};
       const buildParams = Array.isArray(detail?.buildParams) ? detail.buildParams : [];
+      // 新发版申请人固定取当前登录用户，不继承所复用历史记录的申请人
+      const applicantText = cicdCurrentUserText(currentUser) || '--';
+      const contentTypesText = Array.isArray(record?.releaseContent?.deployTypeEntities)
+        ? record.releaseContent.deployTypeEntities.map((t) => CICD_RELEASE_CONTENT_LABELS[t] || t).join(' / ')
+        : '';
+      const subsystemText = [record?.systemName, record?.subSystemName].filter(Boolean).join(' / ')
+        || String(record?.subSystemCode || record?.componentName || '--');
+      const releaseTypeId = String(record?.releaseTypeId ?? '');
+      const artifactOptions = cicdBuildArtifactOptions(record, detail, releaseItems);
       const baseFields = [
+        { key: 'subsystem', label: '子系统', source: 'record.subSystemName / subSystemCode', value: subsystemText, readonly: true },
+        { key: 'applicant', label: '申请人', source: 'deploy.applyUser / userName', value: applicantText, readonly: true },
+        { key: 'contentTypes', label: '发布内容类型', source: 'releaseContent.deployTypeEntities', value: contentTypesText, readonly: true },
         { key: 'releaseScheduleNo', label: '排期编号', source: 'releaseContent.functionContents[0].releaseNum', value: cicdReleaseScheduleNo(record), readonly: true },
         { key: 'planDate', label: '计划上线日期', source: 'deploy.planDate', value: String(record?.planDate ?? ''), readonly: true },
         { key: 'codeBase', label: '代码仓库', source: 'deploy.codeBase', value: String(record?.codeBase ?? ''), readonly: true },
         { key: 'deployEnv', label: '部署环境', source: 'deploy.deployEnv', value: String(record?.deployEnv ?? '') },
         { key: 'deployType', label: '发版类型', source: 'deploy.deployType', value: String(record?.deployType ?? ''),
           options: [{ value: '01', label: '紧急' }, { value: '02', label: '常规' }] },
-        { key: 'releaseTypeId', label: '部署类型', source: 'deploy.releaseTypeId', value: String(record?.releaseTypeId ?? ''),
-          options: Object.entries(CICD_RELEASE_TYPE_LABELS).map(([value, label]) => ({ value, label: `${label}（${value}）` })) },
+        { key: 'releaseTypeId', label: '部署类型', source: 'deploy.releaseTypeId', value: releaseTypeId,
+          displayValue: CICD_RELEASE_TYPE_LABELS[releaseTypeId] || releaseTypeId || '--', readonly: true },
         { key: 'codeSub', label: '代码库分支', source: 'deploy.codeSub', value: String(record?.codeSub ?? '') },
-        { key: 'deployVersion', label: '部署版本', source: 'deploy.deployVersion', value: String(record?.deployVersion ?? '') },
+        { key: 'deployVersion', label: '制品信息', source: 'deploy.deployVersion / artifacts', value: artifactOptions[0]?.value ?? '',
+          options: artifactOptions },
       ];
+      const currentUserName = String(currentUser?.name ?? '').trim()
+        || String(currentUser?.loginCode ?? '').trim();
       const paramFields = Object.entries(flowParams).map(([key, value]) => ({
         key,
         label: CICD_DRAFT_PARAM_LABELS[key] || key,
         source: 'FDOP1701 flowData.params',
-        value: value === null || value === undefined ? '' : String(value),
+        value: (key === 'userName' || key === 'applyUser') && currentUserName
+          ? currentUserName
+          : (value === null || value === undefined ? '' : String(value)),
       }));
       if (paramFields.length === 0) {
         for (const key of ['moduleName', 'sysChangeIds']) {
@@ -15908,13 +15962,9 @@ ${CFG_CSS}`;
         systemLabel: [record?.systemName, record?.subSystemName].filter(Boolean).join(' / ')
           || String(record?.subSystemCode || record?.componentName || '--'),
         component: String(record?.componentName || ''),
-        applicant: record?.userName
-          ? `${record.userName}${record.applyUser ? `（${record.applyUser}）` : ''}`
-          : String(record?.applyUser || ''),
+        applicant: applicantText,
         scheduleNo: cicdReleaseScheduleNo(record),
-        contentTypes: Array.isArray(record?.releaseContent?.deployTypeEntities)
-          ? record.releaseContent.deployTypeEntities.map((t) => CICD_RELEASE_CONTENT_LABELS[t] || t).join(' / ')
-          : '',
+        contentTypes: contentTypesText,
         releaseNames: Array.isArray(record?.releaseContent?.functionContents)
           ? record.releaseContent.functionContents.map((c) => c?.releaseName).filter(Boolean).join(' / ')
           : '',
@@ -15928,8 +15978,8 @@ ${CFG_CSS}`;
     }
 
     /** 按 flowData.json 的 fdop1701Data 结构组装 FDOP1701/start 提交参数，覆盖草稿中用户调整过的字段。 */
-    function cicdBuildReleaseSubmitPayload(record, detail, values) {
-      const model = cicdBuildReleaseDraftModel(record, detail);
+    function cicdBuildReleaseSubmitPayload(record, detail, values, currentUser) {
+      const model = cicdBuildReleaseDraftModel(record, detail, undefined, currentUser);
       const chosen = values && typeof values === 'object' ? values : {};
       const pickField = (field, prefix) => {
         const key = `${prefix}:${field.key}`;
@@ -15950,8 +16000,8 @@ ${CFG_CSS}`;
           systemId: detail?.systemId || record?.systemId || undefined,
           teamId: detail?.teamId || record?.teamId || undefined,
           projectId: record?.projectId || undefined,
-          applyUserCode: detail?.applyUser || record?.applyUser || undefined,
-          applyUserName: detail?.userName || record?.userName || undefined,
+          applyUserCode: String(currentUser?.loginCode ?? '').trim() || undefined,
+          applyUserName: String(currentUser?.name ?? '').trim() || undefined,
           codeBase: base.codeBase,
           codeBaseName: base.codeBase,
           codeSub: base.codeSub,
@@ -16075,7 +16125,7 @@ ${CFG_CSS}`;
     }
 
     /** 主流 Agent 风格「新发版草稿」结构化表单对话框：核对真实提交参数，提交后经确认调用 DOP 发版接口。 */
-    function ReleaseDraftModal({ record, onClose, onNotify }) {
+    function ReleaseDraftModal({ record, releaseItems, currentUser, onClose, onNotify }) {
       const dialogRef = useRef(null);
       const [detail, setDetail] = useState(null);
       const [detailLoading, setDetailLoading] = useState(true);
@@ -16105,7 +16155,7 @@ ${CFG_CSS}`;
         return () => { cancelled = true; };
       }, [record?.applyId]);
 
-      const model = cicdBuildReleaseDraftModel(record, detail);
+      const model = cicdBuildReleaseDraftModel(record, detail, releaseItems, currentUser);
       const setValue = (key, value) => setValues((prev) => ({ ...prev, [key]: value }));
       const renderField = (field, prefix) => {
         const storeKey = `${prefix}:${field.key}`;
@@ -16129,7 +16179,7 @@ ${CFG_CSS}`;
               className: 'heluo-wb-draft-readonly-val',
               'data-testid': `wb-draft-${storeKey}`,
               title: '参考值，不可修改',
-            }, String(field.value ?? '').trim() || '--')
+            }, String(field.displayValue ?? field.value ?? '').trim() || '--')
             : (field.options
               ? h(
                 'select',
@@ -16163,7 +16213,7 @@ ${CFG_CSS}`;
         setSubmitting(true);
         setSubmitError('');
         try {
-          const payload = cicdBuildReleaseSubmitPayload(record, detail, values);
+          const payload = cicdBuildReleaseSubmitPayload(record, detail, values, currentUser);
           const res = await workbenchApi.submitTestRelease(payload);
           onClose?.();
           const suffix = res?.data !== null && res?.data !== undefined ? `（返回 ${res.data}）` : '';
@@ -16220,24 +16270,7 @@ ${CFG_CSS}`;
               h(
                 'div',
                 { className: 'heluo-wb-draft-group-head' },
-                h('div', { className: 'heluo-wb-draft-group-title' }, h('span', { className: 'heluo-wb-draft-group-idx' }, '1'), '历史记录'),
-                h('div', { className: 'heluo-wb-draft-group-cap' }, '只读上下文，用于差异比对'),
-              ),
-              h(
-                'div',
-                { className: 'heluo-wb-draft-grid' },
-                h('div', { className: 'heluo-wb-draft-field' }, h('div', { className: 'heluo-wb-draft-label' }, '组件'), h('div', { className: 'heluo-wb-draft-readonly' }, model.component || '--')),
-                h('div', { className: 'heluo-wb-draft-field' }, h('div', { className: 'heluo-wb-draft-label' }, '申请人'), h('div', { className: 'heluo-wb-draft-readonly' }, model.applicant || '--')),
-                h('div', { className: 'heluo-wb-draft-field' }, h('div', { className: 'heluo-wb-draft-label' }, '发布内容类型'), h('div', { className: 'heluo-wb-draft-readonly' }, model.contentTypes || '--')),
-              ),
-            ),
-            h(
-              'div',
-              { className: 'heluo-wb-draft-group' },
-              h(
-                'div',
-                { className: 'heluo-wb-draft-group-head' },
-                h('div', { className: 'heluo-wb-draft-group-title' }, h('span', { className: 'heluo-wb-draft-group-idx' }, '2'), '发版配置'),
+                h('div', { className: 'heluo-wb-draft-group-title' }, '发版配置'),
               ),
               h('div', { className: 'heluo-wb-draft-grid' }, ...model.baseFields.map((f) => renderField(f, 'base'))),
             ),
@@ -16247,7 +16280,7 @@ ${CFG_CSS}`;
               h(
                 'div',
                 { className: 'heluo-wb-draft-group-head' },
-                h('div', { className: 'heluo-wb-draft-group-title' }, h('span', { className: 'heluo-wb-draft-group-idx' }, '3'), '申请侧自定义参数'),
+                h('div', { className: 'heluo-wb-draft-group-title' }, '申请侧自定义参数'),
               ),
               h('div', { className: 'heluo-wb-draft-grid' }, ...model.paramFields.map((f) => renderField(f, 'param'))),
             ),
@@ -16401,6 +16434,7 @@ ${CFG_CSS}`;
       onStagePrompt,
       onNotify,
       activeTeam,
+      currentUser,
       refreshToken = 0,
       onLoadingChange,
       onDeliverDraft,
@@ -17482,21 +17516,25 @@ ${CFG_CSS}`;
                 'span',
                 { className: `heluo-wb-cicd-pill${(relFilter.applyDateFrom || relFilter.applyDateTo) ? ' on' : ''} date-range` },
                 h('span', { className: 'heluo-wb-cicd-pill-label' }, '申请日期'),
-                h('input', {
-                  type: 'date',
-                  className: 'heluo-wb-cicd-date-input',
-                  value: relFilter.applyDateFrom,
-                  'data-testid': 'wb-cicd-apply-date-from',
-                  onChange: (e) => updateFilter('applyDateFrom', e.target.value),
-                }),
-                h('span', { className: 'heluo-wb-cicd-date-sep' }, '~'),
-                h('input', {
-                  type: 'date',
-                  className: 'heluo-wb-cicd-date-input',
-                  value: relFilter.applyDateTo,
-                  'data-testid': 'wb-cicd-apply-date-to',
-                  onChange: (e) => updateFilter('applyDateTo', e.target.value),
-                }),
+                h(
+                  'span',
+                  { className: 'heluo-wb-cicd-date-pair' },
+                  h('input', {
+                    type: 'date',
+                    className: 'heluo-wb-cicd-date-input',
+                    value: relFilter.applyDateFrom,
+                    'data-testid': 'wb-cicd-apply-date-from',
+                    onChange: (e) => updateFilter('applyDateFrom', e.target.value),
+                  }),
+                  h('span', { className: 'heluo-wb-cicd-date-sep' }, '~'),
+                  h('input', {
+                    type: 'date',
+                    className: 'heluo-wb-cicd-date-input',
+                    value: relFilter.applyDateTo,
+                    'data-testid': 'wb-cicd-apply-date-to',
+                    onChange: (e) => updateFilter('applyDateTo', e.target.value),
+                  }),
+                ),
               ),
               h(
                 'button',
@@ -17639,6 +17677,8 @@ ${CFG_CSS}`;
         draftRecord
           ? h(ReleaseDraftModal, {
             record: draftRecord,
+            releaseItems: releaseData.items,
+            currentUser,
             onClose: () => setDraftRecord(null),
             onNotify: notify,
           })
@@ -17784,6 +17824,7 @@ ${CFG_CSS}`;
         return h(CicdDomain, {
           key: String(ctx.activeTeam?.id ?? ''),
           activeTeam: ctx.activeTeam,
+          currentUser: ctx.currentUser,
           onStagePrompt: ctx.onStagePrompt,
           onNotify: ctx.onNotify,
           refreshToken: ctx.devRefreshToken,
@@ -19684,6 +19725,7 @@ ${CFG_CSS}`;
                     devRefreshToken,
                     setDomainLoading,
                     activeTeam: bootstrap?.activeTeam ?? null,
+                    currentUser: bootstrap?.profile ?? null,
                     teams: bootstrap?.profile?.teams ?? [],
                     brandLabels,
                     loading,
